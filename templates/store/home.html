@@ -1,0 +1,415 @@
+{% extends "store/base.html" %}
+{% load static %}
+
+{% block title %}Premium Quality Bricks in Kathmandu | BrickShop{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero-section py-5 mb-5" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white;">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-lg-6">
+                <h1 class="display-4 fw-bold mb-4">Premium Quality Bricks</h1>
+                <p class="lead mb-4">Building Dreams, Brick by Brick - Your Trusted Partner in Kathmandu</p>
+                <div class="d-flex flex-wrap gap-3">
+                    <a href="#featured-bricks" class="btn btn-light btn-lg">
+                        <i class="fas fa-cube me-2"></i> Explore Bricks
+                    </a>
+                    <a href="{% url 'contact' %}" class="btn btn-outline-light btn-lg">
+                        <i class="fas fa-phone-alt me-2"></i> Get Quote
+                    </a>
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <img src="{% static 'images/chimney-1.jpg' %}" alt="Bricks"
+                     class="img-fluid rounded shadow-lg" style="border: 5px solid white;">
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Featured Bricks -->
+<section id="featured-bricks" class="py-5">
+    <div class="container">
+        <div class="text-center mb-5">
+            <h2 class="mb-3">Featured Bricks</h2>
+            <p class="lead text-muted">Our premium collection of high-quality bricks</p>
+        </div>
+        
+        <div class="row">
+            {% for brick in featured_bricks %}
+            <div class="col-lg-3 col-md-6 mb-4">
+                <div class="card h-100 shadow-sm border-0 hover-shadow" id="brick-card-{{ brick.id }}">
+                    {% if brick.image %}
+                        <img src="{{ brick.image.url }}" class="card-img-top" alt="{{ brick.name }}" 
+                             style="height: 200px; object-fit: cover; border-radius: 8px 8px 0 0;">
+                    {% else %}
+                        <div class="bg-light d-flex align-items-center justify-content-center" 
+                             style="height: 200px; border-radius: 8px 8px 0 0;">
+                            <i class="fas fa-cube fa-3x text-muted"></i>
+                        </div>
+                    {% endif %}
+                    
+                    <div class="card-body d-flex flex-column">
+                        <h5 class="card-title">{{ brick.name }}</h5>
+                        <p class="card-text text-muted small mb-3">{{ brick.description|truncatechars:80 }}</p>
+                        
+                        <div class="mt-auto">
+                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                <div>
+                                    <span class="fw-bold fs-5 text-danger">Rs {{ brick.get_discounted_price|floatformat:2 }}</span>
+                                    {% if brick.discount_percent > 0 %}
+                                        <small class="text-muted text-decoration-line-through d-block">
+                                            Rs {{ brick.price_per_1000|floatformat:2 }}
+                                        </small>
+                                    {% endif %}
+                                </div>
+                                {% if brick.discount_percent > 0 %}
+                                <span class="badge bg-success">{{ brick.discount_percent }}% OFF</span>
+                                {% endif %}
+                            </div>
+                            
+                            <div class="d-flex gap-2">
+                                <a href="{% url 'brick_detail' brick.id %}" class="btn btn-outline-primary btn-sm flex-grow-1">
+                                    <i class="fas fa-eye me-1"></i> View
+                                </a>
+                                
+                                <!-- Wishlist Button -->
+                                {% if user.is_authenticated %}
+                                    {% if brick.id in wishlist_ids %}
+                                        <button class="btn btn-danger btn-sm wishlist-toggle" 
+                                                data-brick-id="{{ brick.id }}"
+                                                data-action="remove"
+                                                title="Remove from wishlist">
+                                            <i class="fas fa-heart"></i>
+                                        </button>
+                                    {% else %}
+                                        <button class="btn btn-outline-danger btn-sm wishlist-toggle" 
+                                                data-brick-id="{{ brick.id }}"
+                                                data-action="add"
+                                                title="Add to wishlist">
+                                            <i class="far fa-heart"></i>
+                                        </button>
+                                    {% endif %}
+                                {% else %}
+                                    <a href="{% url 'login' %}?next={{ request.path }}" class="btn btn-outline-danger btn-sm" title="Login to add to wishlist">
+                                        <i class="far fa-heart"></i>
+                                    </a>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% empty %}
+            <div class="col-12">
+                <div class="alert alert-info text-center">
+                    <i class="fas fa-info-circle me-2"></i>
+                    No featured bricks available at the moment.
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        
+        <div class="text-center mt-5">
+            <a href="{% url 'search_bricks' %}" class="btn btn-primary btn-lg">
+                <i class="fas fa-search me-2"></i> Browse All Bricks
+            </a>
+        </div>
+    </div>
+</section>
+
+<!-- Stats Section -->
+{% if stats %}
+<section class="py-5 bg-light">
+    <div class="container">
+        <div class="row text-center">
+            <div class="col-md-3 col-6 mb-4">
+                <div class="display-4 fw-bold text-primary">{{ stats.total_bricks }}+</div>
+                <p class="text-muted">Brick Types</p>
+            </div>
+            <div class="col-md-3 col-6 mb-4">
+                <div class="display-4 fw-bold text-primary">{{ stats.total_orders }}+</div>
+                <p class="text-muted">Orders Completed</p>
+            </div>
+            <div class="col-md-3 col-6 mb-4">
+                <div class="display-4 fw-bold text-primary">{{ stats.satisfied_customers }}+</div>
+                <p class="text-muted">Happy Customers</p>
+            </div>
+            <div class="col-md-3 col-6 mb-4">
+                <div class="display-4 fw-bold text-primary">{{ stats.bricks_sold }}+</div>
+                <p class="text-muted">Bricks Sold</p>
+            </div>
+        </div>
+    </div>
+</section>
+{% endif %}
+{% endblock %}
+
+{% block extra_js %}
+<!-- Wishlist JavaScript - Clean Version -->
+<script>
+(function() {
+    'use strict';
+    
+    // Prevent duplicate execution
+    if (window.wishlistInitialized) {
+        console.log('Wishlist already initialized');
+        return;
+    }
+    window.wishlistInitialized = true;
+    
+    // Get CSRF token function
+    function getCookie(name) {
+        let cookieValue = null;
+        if (document.cookie && document.cookie !== '') {
+            const cookies = document.cookie.split(';');
+            for (let i = 0; i < cookies.length; i++) {
+                const cookie = cookies[i].trim();
+                if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                    cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                    break;
+                }
+            }
+        }
+        return cookieValue;
+    }
+    
+    const csrftoken = getCookie('csrftoken');
+    
+    // Handle wishlist toggle
+    function initializeWishlistButtons() {
+        const wishlistButtons = document.querySelectorAll('.wishlist-toggle');
+        
+        wishlistButtons.forEach(button => {
+            // Remove any existing click listeners
+            const newButton = button.cloneNode(true);
+            button.parentNode.replaceChild(newButton, button);
+            
+            newButton.addEventListener('click', handleWishlistClick);
+        });
+    }
+    
+    async function handleWishlistClick(e) {
+        e.preventDefault();
+        e.stopPropagation();
+        
+        const button = this;
+        const brickId = button.getAttribute('data-brick-id');
+        
+        // Save original state
+        const originalHTML = button.innerHTML;
+        const originalClass = button.className;
+        
+        // Show loading state
+       button.disabled = true;
+        try {
+            // Send AJAX request
+            const url = `/wishlist/toggle/${brickId}/`;
+            const response = await fetch(url, {
+                method: 'POST',
+                headers: {
+                    'X-CSRFToken': csrftoken,
+                    'X-Requested-With': 'XMLHttpRequest'
+                },
+                credentials: 'same-origin'
+            });
+            
+            if (!response.ok) {
+                throw new Error(`HTTP error! status: ${response.status}`);
+            }
+            
+            const data = await response.json();
+            
+            if (data.success) {
+                // Update button appearance
+                const icon = button.querySelector('i');
+                
+                if (data.added) {
+                    // Item was added
+                    button.classList.remove('btn-outline-danger');
+                    button.classList.add('btn-danger');
+                    button.setAttribute('data-action', 'remove');
+                    button.setAttribute('title', 'Remove from wishlist');
+                    if (icon) {
+                        icon.classList.remove('far');
+                        icon.classList.add('fas');
+                    }
+                } else {
+                    // Item was removed
+                    button.classList.remove('btn-danger');
+                    button.classList.add('btn-outline-danger');
+                    button.setAttribute('data-action', 'add');
+                    button.setAttribute('title', 'Add to wishlist');
+                    if (icon) {
+                        icon.classList.remove('fas');
+                        icon.classList.add('far');
+                    }
+                }
+                
+                // Update wishlist count in navbar
+                updateWishlistCount(data.wishlist_count);
+                
+                // Show success notification
+                showNotification(data.message, 'success');
+            } else {
+                throw new Error(data.message || 'Operation failed');
+            }
+            
+        } catch (error) {
+            console.error('Wishlist Error:', error);
+            
+            // Restore original button state
+            button.innerHTML = originalHTML;
+            button.className = originalClass;
+            button.disabled = false;
+            
+            // Show error notification
+            showNotification('Failed to update wishlist. Please try again.', 'error');
+            return;
+        }
+        
+        // Restore button functionality
+        button.disabled = false;
+    }
+    
+    // Function to update wishlist count
+    function updateWishlistCount(count) {
+        const wishlistCountElements = document.querySelectorAll('.wishlist-count');
+        wishlistCountElements.forEach(element => {
+            if (count !== undefined) {
+                element.textContent = count;
+                element.style.display = count > 0 ? 'inline-block' : 'none';
+            }
+        });
+    }
+    
+    // Track current notification
+    let currentNotification = null;
+    
+    // Function to show notification (prevents duplicates)
+    function showNotification(message, type) {
+        // Remove any existing notification
+        if (currentNotification && currentNotification.parentNode) {
+            currentNotification.remove();
+            currentNotification = null;
+        }
+        
+        // Create notification element
+        const notification = document.createElement('div');
+        notification.className = `alert alert-${type === 'success' ? 'success' : 'danger'} alert-dismissible fade show`;
+        notification.style.cssText = `
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 9999;
+            min-width: 300px;
+            max-width: 400px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            animation: slideIn 0.3s ease-out;
+        `;
+        
+        const icon = type === 'success' ? 'fa-check-circle' : 'fa-exclamation-triangle';
+        notification.innerHTML = `
+            <div class="d-flex align-items-center">
+                <i class="fas ${icon} me-2"></i>
+                <div class="flex-grow-1">${message}</div>
+                <button type="button" class="btn-close btn-sm" onclick="this.parentElement.parentElement.remove()"></button>
+            </div>
+        `;
+        
+        document.body.appendChild(notification);
+        currentNotification = notification;
+        
+        // Auto remove after 3 seconds
+        setTimeout(() => {
+            if (notification.parentNode) {
+                notification.remove();
+                currentNotification = null;
+            }
+        }, 3000);
+    }
+    
+    // Add CSS for animation
+    function addNotificationStyles() {
+        if (document.getElementById('wishlist-notification-styles')) {
+            return;
+        }
+        
+        const style = document.createElement('style');
+        style.id = 'wishlist-notification-styles';
+        style.textContent = `
+            @keyframes slideIn {
+                from {
+                    transform: translateX(100%);
+                    opacity: 0;
+                }
+                to {
+                    transform: translateX(0);
+                    opacity: 1;
+                }
+            }
+            
+            /* Hide Django messages on homepage */
+            .messages {
+                display: none !important;
+            }
+        `;
+        document.head.appendChild(style);
+    }
+    
+    // Initialize when DOM is loaded
+    document.addEventListener('DOMContentLoaded', function() {
+        addNotificationStyles();
+        initializeWishlistButtons();
+        
+        // Also hide any existing Django messages
+        const messageContainers = document.querySelectorAll('.messages, .alert-django');
+        messageContainers.forEach(container => {
+            container.style.display = 'none';
+        });
+    });
+    
+    // Export functions for debugging
+    window.wishlistDebug = {
+        reinitialize: initializeWishlistButtons,
+        showNotification: showNotification,
+        updateCount: updateWishlistCount
+    };
+})();
+</script>
+
+<style>
+/* CSS for hover effects */
+.hover-shadow {
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+.hover-shadow:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 20px rgba(0,0,0,0.1) !important;
+}
+.card {
+    border-radius: 10px;
+    overflow: hidden;
+}
+.hero-section {
+    border-radius: 0 0 20px 20px;
+}
+.wishlist-toggle {
+    min-width: 40px;
+}
+
+/* Hide Django messages specifically on homepage */
+body:has(#featured-bricks) .alert-django,
+body:has(.hero-section) .messages {
+    display: none !important;
+}
+
+/* Hide any system message containers */
+#messages,
+.messages-container,
+.django-messages {
+    display: none !important;
+}
+</style>
+{% endblock %}

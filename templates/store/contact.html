@@ -1,0 +1,224 @@
+{% extends "store/base.html" %}
+{% load static %}
+
+{% block title %}Contact Us - BrickShop Kathmandu{% endblock %}
+
+{% block content %}
+<!-- Contact Hero -->
+<section class="py-5 bg-gradient-primary text-white">
+    <div class="container text-center">
+        <h1 class="display-4">Get in Touch</h1>
+        <p class="lead">We're here to help with all your brick requirements</p>
+    </div>
+</section>
+
+<!-- Contact Content -->
+<section class="py-6">
+    <div class="container">
+        <div class="row">
+            <div class="col-lg-8">
+                <div class="card shadow">
+                    <div class="card-body p-5">
+                        <h2 class="mb-4">Send Us a Message</h2>
+                        
+                        <form method="post" id="contactForm">
+                            {% csrf_token %}
+                            
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">Your Name *</label>
+                                    <input type="text" name="name" class="form-control" required>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">Phone Number *</label>
+                                    <input type="tel" name="phone" class="form-control" required>
+                                </div>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label class="form-label">Email Address</label>
+                                <input type="email" name="email" class="form-control">
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label class="form-label">Subject</label>
+                                <input type="text" name="subject" class="form-control">
+                            </div>
+                            
+                            <div class="mb-4">
+                                <label class="form-label">Message *</label>
+                                <textarea name="message" class="form-control" rows="5" required></textarea>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="quoteRequest" name="quote_request">
+                                    <label class="form-check-label" for="quoteRequest">
+                                        I would like to request a quote
+                                    </label>
+                                </div>
+                            </div>
+                            
+                            <button type="submit" class="btn btn-primary btn-lg">
+                                <i class="fas fa-paper-plane"></i> Send Message
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-lg-4 mt-5 mt-lg-0">
+                <div class="card shadow">
+                    <div class="card-body p-4">
+                        <h3 class="mb-4">Contact Information</h3>
+                        
+                        <div class="contact-info mb-4">
+                            <div class="d-flex align-items-start mb-3">
+                                <i class="fas fa-map-marker-alt text-kathmandu-red mt-1 me-3"></i>
+                                <div>
+                                    <h6>Our Location</h6>
+                                    <p class="mb-0">Kathmandu, Nepal</p>
+                                </div>
+                            </div>
+                            
+                            <div class="d-flex align-items-start mb-3">
+                                <i class="fas fa-phone text-kathmandu-red mt-1 me-3"></i>
+                                <div>
+                                    <h6>Phone Numbers</h6>
+                                    <p class="mb-0">+977 1-1234567</p>
+                                    <p class="mb-0">+977 9801234567</p>
+                                </div>
+                            </div>
+                            
+                            <div class="d-flex align-items-start mb-3">
+                                <i class="fas fa-envelope text-kathmandu-red mt-1 me-3"></i>
+                                <div>
+                                    <h6>Email Address</h6>
+                                    <p class="mb-0">info@brickshop.com.np</p>
+                                    <p class="mb-0">sales@brickshop.com.np</p>
+                                </div>
+                            </div>
+                            
+                            <div class="d-flex align-items-start mb-3">
+                                <i class="fas fa-clock text-kathmandu-red mt-1 me-3"></i>
+                                <div>
+                                    <h6>Business Hours</h6>
+                                    <p class="mb-0">Sunday - Friday: 9AM - 6PM</p>
+                                    <p class="mb-0">Saturday: 10AM - 4PM</p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <hr>
+                        
+                        <h5 class="mb-3">Quick Connect</h5>
+                        <div class="d-grid gap-2">
+                            <a href="https://wa.me/9779824589706" class="btn btn-success" target="_blank">
+                                <i class="fab fa-whatsapp"></i> WhatsApp Message
+                            </a>
+                            <a href="tel:+97711234567" class="btn btn-outline-primary">
+                                <i class="fas fa-phone"></i> Call Now
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Emergency Contact -->
+                <div class="card shadow mt-4 border-danger">
+                    <div class="card-body p-4">
+                        <h5 class="text-danger">
+                            <i class="fas fa-exclamation-circle"></i> Emergency Contact
+                        </h5>
+                        <p class="mb-2">For urgent brick requirements or delivery issues:</p>
+                        <h4 class="text-danger mb-0">+977 9801234567</h4>
+                        <small class="text-muted">Available 24/7</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Map Section -->
+<section class="pb-6">
+    <div class="container">
+        <div class="contact-map">
+            <div style="height: 400px; background: #f0f0f0; border-radius: 8px; overflow: hidden;">
+                <!-- In production, embed Google Map here -->
+                <div class="d-flex align-items-center justify-content-center h-100">
+                    <div class="text-center">
+                        <i class="fas fa-map-marked-alt fa-3x text-kathmandu-red mb-3"></i>
+                        <h4>Kathmandu Location</h4>
+                        <p>We serve all areas in Kathmandu Valley</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Service Areas -->
+<section class="py-6 bg-light">
+    <div class="container">
+        <div class="text-center mb-5">
+            <h2>Areas We Serve</h2>
+            <p class="lead">Timely delivery across Kathmandu Valley</p>
+        </div>
+        
+        <div class="row">
+            <div class="col-md-4 mb-3">
+                <div class="area-card text-center p-4">
+                    <i class="fas fa-city fa-2x text-kathmandu-red mb-3"></i>
+                    <h5>Kathmandu</h5>
+                    <p class="mb-0">All areas within Ring Road</p>
+                </div>
+            </div>
+            <div class="col-md-4 mb-3">
+                <div class="area-card text-center p-4">
+                    <i class="fas fa-temple fa-2x text-kathmandu-red mb-3"></i>
+                    <h5>Bhaktapur</h5>
+                    <p class="mb-0">Complete coverage</p>
+                </div>
+            </div>
+            <div class="col-md-4 mb-3">
+                <div class="area-card text-center p-4">
+                    <i class="fas fa-stupa fa-2x text-kathmandu-red mb-3"></i>
+                    <h5>Lalitpur</h5>
+                    <p class="mb-0">All major locations</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Form submission handler
+    const contactForm = document.getElementById('contactForm');
+    if (contactForm) {
+        contactForm.addEventListener('submit', function(e) {
+            const submitBtn = this.querySelector('button[type="submit"]');
+            const originalText = submitBtn.innerHTML;
+            
+            // Show loading
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm"></span> Sending...';
+            
+            // Simulate delay for demo
+            setTimeout(() => {
+                alert('Thank you! Your message has been sent. We will contact you within 24 hours.');
+                contactForm.reset();
+                
+                // Reset button
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = originalText;
+            }, 2000);
+            
+            e.preventDefault();
+        });
+    }
+});
+</script>
+{% endblock %}

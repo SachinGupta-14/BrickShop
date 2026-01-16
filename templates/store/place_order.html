@@ -1,0 +1,666 @@
+{% extends "store/base.html" %}
+{% load static %}
+
+{% block title %}Place Order - {{ brick.name }} | BrickShop{% endblock %}
+
+{% block content %}
+<!-- Breadcrumb -->
+<nav aria-label="breadcrumb" class="bg-light py-3">
+    <div class="container">
+        <ol class="breadcrumb mb-0">
+            <li class="breadcrumb-item"><a href="{% url 'home' %}">Home</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'brick_detail' brick.id %}">{{ brick.name }}</a></li>
+            <li class="breadcrumb-item active" aria-current="page">Place Order</li>
+        </ol>
+    </div>
+</nav>
+
+<!-- Order Form -->
+<section class="py-5">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-10">
+                <!-- Order Steps -->
+                <div class="order-steps mb-5">
+                    <div class="step completed">
+                        <div class="step-number">1</div>
+                        <div class="step-label">Select Brick</div>
+                    </div>
+                    <div class="step active">
+                        <div class="step-number">2</div>
+                        <div class="step-label">Order Details</div>
+                    </div>
+                    <div class="step">
+                        <div class="step-number">3</div>
+                        <div class="step-label">Confirmation</div>
+                    </div>
+                </div>
+                
+                <!-- Order Summary -->
+                <div class="card shadow-sm border-0 mb-4">
+                    <div class="card-body p-4">
+                        <h4 class="mb-4"><i class="fas fa-clipboard-list me-2 text-kathmandu-red"></i> Order Summary</h4>
+                        <div class="row">
+                            <div class="col-md-3">
+                                {% if brick.image %}
+                                    <img src="{{ brick.image.url }}" class="img-fluid rounded" alt="{{ brick.name }}">
+                                {% else %}
+                                    <div class="bg-light rounded d-flex align-items-center justify-content-center" style="height: 150px;">
+                                        <i class="fas fa-cube fa-3x text-muted"></i>
+                                    </div>
+                                {% endif %}
+                            </div>
+                            <div class="col-md-9">
+                                <h5>{{ brick.name }}</h5>
+                                <p class="text-muted mb-3">{{ brick.description|truncatechars:150 }}</p>
+                                <div class="row">
+                                    <div class="col-md-4">
+                                        <div class="mb-2">
+                                            <span class="text-muted">Type:</span>
+                                            <strong class="d-block">{{ brick.get_brick_type_display }}</strong>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <div class="mb-2">
+                                            <span class="text-muted">Price:</span>
+                                            <strong class="d-block text-kathmandu-red">Rs {{ brick.get_discounted_price|floatformat:2 }}</strong>
+                                            <small class="text-muted">per 1000 pieces</small>
+                                            {% if brick.discount_percent > 0 %}
+                                                <div class="mt-1">
+                                                    <span class="badge bg-danger">{{ brick.discount_percent }}% OFF</span>
+                                                    <small class="text-muted text-decoration-line-through ms-2">Rs {{ brick.price_per_1000|floatformat:2 }}</small>
+                                                </div>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <div class="mb-2">
+                                            <span class="text-muted">Available Stock:</span>
+                                            <strong class="d-block">{{ brick.stock|floatformat:0 }} pcs</strong>
+                                            {% if brick.stock > 10000 %}
+                                                <span class="badge bg-success small">In Stock</span>
+                                            {% elif brick.stock > 0 %}
+                                                <span class="badge bg-warning small">Limited Stock</span>
+                                            {% else %}
+                                                <span class="badge bg-danger small">Out of Stock</span>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Order Form -->
+                <div class="card shadow-sm border-0">
+                    <div class="card-body p-4">
+                        <h4 class="mb-4"><i class="fas fa-truck me-2 text-kathmandu-red"></i> Order Details</h4>
+                        
+                        <form method="post" id="orderForm" novalidate>
+                            {% csrf_token %}
+                            
+                            <!-- Quantity Section -->
+                            <div class="mb-5">
+                                <h5 class="mb-3">Quantity</h5>
+                                <div class="row align-items-center">
+                                    <div class="col-md-6">
+                                        <div class="mb-3">
+                                            <label class="form-label">Number of Trips</label>
+                                            <p class="small text-muted mb-2">1 Trip = 2,000 bricks (1 truckload)</p>
+                                            <div class="quantity-input-group-lg">
+                                                <button type="button" class="quantity-btn minus" id="minusTrip">-</button>
+                                                <input type="number" class="quantity-input" id="trips" name="trips" value="1" min="1" max="50">
+                                                <button type="button" class="quantity-btn plus" id="plusTrip">+</button>
+                                            </div>
+                                            {% if form.trips.errors %}
+                                                <div class="text-danger small mt-1">{{ form.trips.errors }}</div>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="calculation-result p-3 bg-light rounded">
+                                            <div class="d-flex justify-content-between mb-2">
+                                                <span>Bricks per Trip:</span>
+                                                <strong>2,000 pcs</strong>
+                                            </div>
+                                            <div class="d-flex justify-content-between mb-2">
+                                                <span>Total Bricks:</span>
+                                                <strong id="totalBricks">2,000 pcs</strong>
+                                            </div>
+                                            <div class="d-flex justify-content-between">
+                                                <span>Estimated Price:</span>
+                                                <strong class="text-kathmandu-red" id="estimatedPrice">Rs {{ brick.get_discounted_price|floatformat:2 }}</strong>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Customer Information -->
+                            <div class="mb-5">
+                                <h5 class="mb-3">Customer Information</h5>
+                                <div class="row">
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label">Full Name *</label>
+                                        <input type="text" name="name" class="form-control" required 
+                                               value="{{ form.name.value|default:user.get_full_name }}">
+                                        {% if form.name.errors %}
+                                            <div class="text-danger small mt-1">{{ form.name.errors }}</div>
+                                        {% endif %}
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label">Phone Number *</label>
+                                        <input type="tel" name="phone" class="form-control" required 
+                                               value="{{ form.phone.value|default:user.userprofile.phone }}">
+                                        {% if form.phone.errors %}
+                                            <div class="text-danger small mt-1">{{ form.phone.errors }}</div>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                                
+                                <div class="mb-3">
+                                    <label class="form-label">Email Address</label>
+                                    <input type="email" name="email" class="form-control" 
+                                           value="{{ form.email.value|default:user.email }}">
+                                    {% if form.email.errors %}
+                                        <div class="text-danger small mt-1">{{ form.email.errors }}</div>
+                                    {% endif %}
+                                </div>
+                                
+                                <div class="mb-3">
+                                    <label class="form-label">Delivery Address *</label>
+                                    <textarea name="address" class="form-control" rows="3" required>{{ form.address.value|default:user.userprofile.address }}</textarea>
+                                    {% if form.address.errors %}
+                                        <div class="text-danger small mt-1">{{ form.address.errors }}</div>
+                                    {% endif %}
+                                    <div class="form-text">Please provide complete address with landmarks in Kathmandu Valley</div>
+                                </div>
+                                
+                                <div class="mb-3">
+                                    <label class="form-label">Special Instructions</label>
+                                    <textarea name="special_instructions" class="form-control" rows="2" 
+                                              placeholder="Any specific delivery instructions or requirements">{{ form.special_instructions.value|default:'' }}</textarea>
+                                </div>
+                            </div>
+                            
+                            <!-- Offer Code -->
+                            <div class="mb-5">
+                                <h5 class="mb-3">Apply Offer Code</h5>
+                                <div class="row">
+                                    <div class="col-md-8">
+                                        <div class="input-group">
+                                            <input type="text" name="offer_code" class="form-control" 
+                                                   placeholder="Enter offer code (optional)" value="{{ form.offer_code.value|default:'' }}">
+                                            <button type="button" class="btn btn-outline-primary" id="applyOffer">Apply</button>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <div class="offer-feedback mt-2" id="offerFeedback"></div>
+                                    </div>
+                                </div>
+                                {% if form.offer_code.errors %}
+                                    <div class="text-danger small mt-1">{{ form.offer_code.errors }}</div>
+                                {% endif %}
+                            </div>
+                            
+                            <!-- Payment Information -->
+                            <div class="mb-5">
+                                <h5 class="mb-3">Payment Method</h5>
+                                <div class="row">
+                                    <div class="col-md-4 mb-3">
+                                        <div class="form-check card payment-method">
+                                            <input class="form-check-input" type="radio" name="payment_method" id="cod" value="cod" checked>
+                                            <label class="form-check-label" for="cod">
+                                                <i class="fas fa-money-bill-wave fa-2x mb-2 text-success"></i>
+                                                <h6 class="mb-1">Cash on Delivery</h6>
+                                                <small class="text-muted">Pay when bricks are delivered</small>
+                                            </label>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4 mb-3">
+                                        <div class="form-check card payment-method">
+                                            <input class="form-check-input" type="radio" name="payment_method" id="bank" value="bank">
+                                            <label class="form-check-label" for="bank">
+                                                <i class="fas fa-university fa-2x mb-2 text-primary"></i>
+                                                <h6 class="mb-1">Bank Transfer</h6>
+                                                <small class="text-muted">Transfer to our bank account</small>
+                                            </label>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4 mb-3">
+                                        <div class="form-check card payment-method">
+                                            <input class="form-check-input" type="radio" name="payment_method" id="esewa" value="esewa">
+                                            <label class="form-check-label" for="esewa">
+                                                <i class="fas fa-mobile-alt fa-2x mb-2 text-danger"></i>
+                                                <h6 class="mb-1">eSewa</h6>
+                                                <small class="text-muted">Mobile payment</small>
+                                            </label>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Order Summary -->
+                            <div class="card bg-light border-0 mb-4">
+                                <div class="card-body p-4">
+                                    <h5 class="mb-3">Final Order Summary</h5>
+                                    <div class="row">
+                                        <div class="col-md-6">
+                                            <div class="d-flex justify-content-between mb-2">
+                                                <span>Brick:</span>
+                                                <span>{{ brick.name }}</span>
+                                            </div>
+                                            <div class="d-flex justify-content-between mb-2">
+                                                <span>Trips:</span>
+                                                <span id="summaryTrips">1</span>
+                                            </div>
+                                            <div class="d-flex justify-content-between mb-2">
+                                                <span>Total Bricks:</span>
+                                                <span id="summaryBricks">2,000 pcs</span>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <div class="d-flex justify-content-between mb-2">
+                                                <span>Price per 1000:</span>
+                                                <span>Rs {{ brick.get_discounted_price|floatformat:2 }}</span>
+                                            </div>
+                                            <div class="d-flex justify-content-between mb-2">
+                                                <span>Subtotal:</span>
+                                                <span id="summarySubtotal">Rs {{ brick.get_discounted_price|floatformat:2 }}</span>
+                                            </div>
+                                            <div class="d-flex justify-content-between mb-2">
+                                                <span>Discount:</span>
+                                                <span class="text-success" id="summaryDiscount">Rs 0.00</span>
+                                            </div>
+                                            <div class="d-flex justify-content-between mb-2">
+                                                <span>Delivery Charge:</span>
+                                                <span id="summaryDelivery">Rs 0.00</span>
+                                            </div>
+                                            <hr class="my-2">
+                                            <div class="d-flex justify-content-between">
+                                                <strong>Total Amount:</strong>
+                                                <strong class="text-kathmandu-red fs-5" id="summaryTotal">Rs {{ brick.get_discounted_price|floatformat:2 }}</strong>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Terms and Submit -->
+                            <div class="mb-4">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="acceptTerms" required>
+                                    <label class="form-check-label" for="acceptTerms">
+                                        I agree to the <a href="#" class="text-decoration-none">terms and conditions</a> and confirm that all information provided is accurate.
+                                    </label>
+                                </div>
+                            </div>
+                            
+                            <!-- Action Buttons -->
+                            <div class="d-flex justify-content-between">
+                                <a href="{% url 'brick_detail' brick.id %}" class="btn btn-outline-secondary">
+                                    <i class="fas fa-arrow-left me-2"></i> Back to Brick
+                                </a>
+                                <button type="submit" class="btn btn-primary btn-lg">
+                                    <i class="fas fa-check-circle me-2"></i> Place Order
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+                
+                <!-- Important Notes -->
+                <div class="card border-warning mt-4">
+                    <div class="card-body">
+                        <h6 class="text-warning"><i class="fas fa-exclamation-circle me-2"></i> Important Information</h6>
+                        <ul class="mb-0 small">
+                            <li>Orders are processed within 24 hours</li>
+                            <li>Delivery time: 24-48 hours in Kathmandu Valley</li>
+                            <li>Minimum order: 1 trip (2,000 bricks)</li>
+                            <li>For bulk orders (>10 trips), contact us for special pricing</li>
+                            <li>Quality inspection available upon delivery</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const brickPrice = {{ brick.get_discounted_price }};
+    let discount = 0;
+    
+    // Quantity controls
+    const tripsInput = document.getElementById('trips');
+    const minusBtn = document.getElementById('minusTrip');
+    const plusBtn = document.getElementById('plusTrip');
+    
+    function calculateOrder() {
+        const trips = parseInt(tripsInput.value) || 1;
+        const bricksPerTrip = 2000;
+        const totalBricks = trips * bricksPerTrip;
+        const subtotal = (brickPrice / 1000) * totalBricks;
+        const finalTotal = subtotal - discount;
+        
+        // Update all displays
+        document.getElementById('totalBricks').textContent = totalBricks.toLocaleString() + ' pcs';
+        document.getElementById('estimatedPrice').textContent = 'Rs ' + finalTotal.toLocaleString('en-IN', {
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2
+        });
+        
+        // Update summary
+        document.getElementById('summaryTrips').textContent = trips;
+        document.getElementById('summaryBricks').textContent = totalBricks.toLocaleString() + ' pcs';
+        document.getElementById('summarySubtotal').textContent = 'Rs ' + subtotal.toLocaleString('en-IN', {
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2
+        });
+        document.getElementById('summaryDiscount').textContent = '- Rs ' + discount.toLocaleString('en-IN', {
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2
+        });
+        
+        // Calculate delivery charge (example: free for first 2 trips, then Rs 500 per trip)
+        let deliveryCharge = 0;
+        if (trips > 2) {
+            deliveryCharge = (trips - 2) * 500;
+        }
+        document.getElementById('summaryDelivery').textContent = 'Rs ' + deliveryCharge.toLocaleString('en-IN', {
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2
+        });
+        
+        // Update total with delivery
+        const totalWithDelivery = finalTotal + deliveryCharge;
+        document.getElementById('summaryTotal').textContent = 'Rs ' + totalWithDelivery.toLocaleString('en-IN', {
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2
+        });
+        
+        // Validate stock
+        const availableStock = {{ brick.stock }};
+        if (totalBricks > availableStock) {
+            document.getElementById('summaryTotal').classList.add('text-danger');
+            document.getElementById('summaryTotal').innerHTML = 'Rs ' + totalWithDelivery.toLocaleString('en-IN', {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+            }) + ' <span class="badge bg-danger ms-2">Exceeds Stock</span>';
+        } else {
+            document.getElementById('summaryTotal').classList.remove('text-danger');
+        }
+    }
+    
+    minusBtn.addEventListener('click', () => {
+        if (tripsInput.value > 1) {
+            tripsInput.value = parseInt(tripsInput.value) - 1;
+            calculateOrder();
+        }
+    });
+    
+    plusBtn.addEventListener('click', () => {
+        tripsInput.value = parseInt(tripsInput.value) + 1;
+        calculateOrder();
+    });
+    
+    tripsInput.addEventListener('input', calculateOrder);
+    
+    // Offer code application
+    const offerBtn = document.getElementById('applyOffer');
+    const offerFeedback = document.getElementById('offerFeedback');
+    
+    offerBtn.addEventListener('click', function() {
+        const offerCode = document.querySelector('input[name="offer_code"]').value.trim();
+        if (!offerCode) {
+            offerFeedback.innerHTML = '<div class="alert alert-warning small mb-0">Please enter an offer code</div>';
+            return;
+        }
+        
+        // Show loading
+        offerFeedback.innerHTML = '<div class="alert alert-info small mb-0"><i class="fas fa-spinner fa-spin me-2"></i> Validating offer code...</div>';
+        
+        // Make AJAX call to validate offer
+        fetch(`/api/validate-offer/?code=${encodeURIComponent(offerCode)}&brick_id={{ brick.id }}`)
+            .then(response => response.json())
+            .then(data => {
+                if (data.valid) {
+                    discount = ({{ brick.get_discounted_price }} * 2 * data.discount) / 100;
+                    offerFeedback.innerHTML = `<div class="alert alert-success small mb-0"><i class="fas fa-check-circle me-2"></i> ${data.message}</div>`;
+                    calculateOrder();
+                } else {
+                    discount = 0;
+                    offerFeedback.innerHTML = `<div class="alert alert-danger small mb-0"><i class="fas fa-times-circle me-2"></i> ${data.message}</div>`;
+                    calculateOrder();
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                offerFeedback.innerHTML = '<div class="alert alert-danger small mb-0"><i class="fas fa-times-circle me-2"></i> Error validating offer code</div>';
+            });
+    });
+    
+    // Payment method selection
+    document.querySelectorAll('.payment-method').forEach(card => {
+        card.addEventListener('click', function() {
+            document.querySelectorAll('.payment-method').forEach(c => {
+                c.classList.remove('selected');
+            });
+            this.classList.add('selected');
+            this.querySelector('input[type="radio"]').checked = true;
+        });
+    });
+    
+    // Form validation
+    const orderForm = document.getElementById('orderForm');
+    orderForm.addEventListener('submit', function(e) {
+        const acceptTerms = document.getElementById('acceptTerms');
+        if (!acceptTerms.checked) {
+            e.preventDefault();
+            alert('Please accept the terms and conditions to proceed.');
+            acceptTerms.focus();
+            return false;
+        }
+        
+        const trips = parseInt(tripsInput.value);
+        if (trips < 1) {
+            e.preventDefault();
+            alert('Number of trips must be at least 1.');
+            tripsInput.focus();
+            return false;
+        }
+        
+        // Check stock
+        const availableStock = {{ brick.stock }};
+        const totalBricks = trips * 2000;
+        if (totalBricks > availableStock) {
+            e.preventDefault();
+            alert(`Sorry, only ${availableStock.toLocaleString()} bricks are available. Please reduce your order quantity.`);
+            tripsInput.focus();
+            return false;
+        }
+        
+        // Show loading
+        const submitBtn = this.querySelector('button[type="submit"]');
+        const originalText = submitBtn.innerHTML;
+        submitBtn.disabled = true;
+        submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm"></span> Processing...';
+        
+        // Re-enable button after 5 seconds if form doesn't submit
+        setTimeout(() => {
+            submitBtn.disabled = false;
+            submitBtn.innerHTML = originalText;
+        }, 5000);
+        
+        return true;
+    });
+    
+    // Initial calculation
+    calculateOrder();
+    
+    // Auto-fill user data if logged in
+    {% if user.is_authenticated %}
+    const nameField = document.querySelector('input[name="name"]');
+    const phoneField = document.querySelector('input[name="phone"]');
+    const emailField = document.querySelector('input[name="email"]');
+    const addressField = document.querySelector('textarea[name="address"]');
+    
+    // Fill with user data if empty
+    if (nameField && !nameField.value) {
+        nameField.value = '{{ user.get_full_name|default:user.username }}';
+    }
+    if (emailField && !emailField.value) {
+        emailField.value = '{{ user.email }}';
+    }
+    {% endif %}
+});
+</script>
+
+<style>
+.payment-method {
+    cursor: pointer;
+    transition: all 0.3s ease;
+    border: 2px solid transparent;
+    padding: 20px;
+    text-align: center;
+    height: 100%;
+}
+
+.payment-method:hover {
+    border-color: #e2e8f0;
+    transform: translateY(-2px);
+}
+
+.payment-method.selected {
+    border-color: var(--kathmandu-red);
+    background-color: rgba(197, 48, 48, 0.05);
+}
+
+.quantity-input-group-lg {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.quantity-input-group-lg .quantity-btn {
+    width: 50px;
+    height: 50px;
+    border-radius: 8px;
+    background: #f8f9fa;
+    border: 2px solid #e2e8f0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    font-size: 1.2rem;
+    font-weight: bold;
+    transition: all 0.3s ease;
+}
+
+.quantity-input-group-lg .quantity-btn:hover {
+    background: var(--kathmandu-red);
+    color: white;
+    border-color: var(--kathmandu-red);
+}
+
+.quantity-input-group-lg .quantity-input {
+    width: 100px;
+    height: 50px;
+    text-align: center;
+    font-size: 1.2rem;
+    font-weight: bold;
+    border: 2px solid #e2e8f0;
+    border-radius: 8px;
+}
+
+.quantity-input-group-lg .quantity-input:focus {
+    border-color: var(--kathmandu-red);
+    box-shadow: 0 0 0 0.2rem rgba(197, 48, 48, 0.25);
+    outline: none;
+}
+
+.order-steps {
+    display: flex;
+    justify-content: space-between;
+    position: relative;
+    margin: 3rem 0;
+}
+
+.order-steps::before {
+    content: '';
+    position: absolute;
+    top: 15px;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background: #e2e8f0;
+    z-index: 1;
+}
+
+.step {
+    position: relative;
+    z-index: 2;
+    text-align: center;
+    flex: 1;
+}
+
+.step-number {
+    width: 40px;
+    height: 40px;
+    background: #e2e8f0;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 10px;
+    font-weight: 600;
+    color: #6b7280;
+}
+
+.step.active .step-number {
+    background: var(--kathmandu-red);
+    color: white;
+}
+
+.step.completed .step-number {
+    background: #38a169;
+    color: white;
+}
+
+.calculation-result {
+    background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+    border: 1px solid #dee2e6;
+}
+
+@media (max-width: 768px) {
+    .order-steps {
+        flex-direction: column;
+        gap: 2rem;
+    }
+    
+    .order-steps::before {
+        display: none;
+    }
+    
+    .step {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        text-align: left;
+    }
+    
+    .step-number {
+        margin: 0;
+        flex-shrink: 0;
+    }
+    
+    .quantity-input-group-lg {
+        justify-content: center;
+    }
+}
+</style>
+{% endblock %}

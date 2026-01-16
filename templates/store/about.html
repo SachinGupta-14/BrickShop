@@ -1,0 +1,346 @@
+{% extends "store/base.html" %}
+{% load static %}
+
+{% block title %}About Us - BrickShop{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero-section py-5 text-white" style="
+    background: linear-gradient(rgba(0, 0, 0, 0.7), rgba(0, 0, 0, 0.7)),
+    url('{% static 'images/about-hero-bg.jpg' %}');
+    background-size: cover;
+    background-position: center;
+    background-attachment: fixed;
+">
+    <div class="container py-5">
+        <div class="row justify-content-center">
+            <div class="col-lg-8 text-center">
+                <h1 class="display-4 fw-bold mb-4">Building Nepal's Future</h1>
+                <p class="lead mb-4">15+ years of excellence in providing premium construction materials across Kathmandu Valley</p>
+                <div class="d-flex flex-wrap justify-content-center gap-3">
+                    <a href="#our-story" class="btn btn-light btn-lg">
+                        <i class="fas fa-book me-2"></i> Our Story
+                    </a>
+                    <a href="#our-team" class="btn btn-outline-light btn-lg">
+                        <i class="fas fa-users me-2"></i> Meet Our Team
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Our Story Section -->
+<section id="our-story" class="py-5">
+    <div class="container">
+        <div class="row align-items-center g-5">
+            <div class="col-lg-6">
+                <div class="position-relative">
+                    <img src="{% static 'images/house.jpg' %}" 
+                         alt="BrickShop Factory" 
+                         class="img-fluid rounded-3 shadow-lg"
+                         style="height: 500px; width: 100%; object-fit: cover;"
+                         onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1541888946425-d81bb19240f5?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80'">
+                    <div class="position-absolute top-0 start-0 bg-danger text-white p-3 rounded-end shadow">
+                        <h5 class="mb-0"><i class="fas fa-calendar-alt me-2"></i> Since 2008</h5>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-lg-6">
+                <div class="ps-lg-4">
+                    <h2 class="mb-4 fw-bold">Our Journey</h2>
+                    <p class="lead text-danger fw-semibold">From a single kiln to Kathmandu's trusted brick supplier</p>
+                    
+                    <p class="mb-4">Founded in 2008, BrickShop began as a modest family-owned brick kiln with a vision to provide high-quality, affordable construction materials to the growing communities of Kathmandu Valley.</p>
+                    
+                    <p class="mb-4">Over the past 15+ years, we've grown exponentially while maintaining our core values of quality, reliability, and customer satisfaction. Today, we serve thousands of satisfied customers including homeowners, contractors, and large-scale developers.</p>
+                    
+                    <div class="row mt-4">
+                        <div class="col-md-6 mb-3">
+                            <div class="d-flex align-items-start">
+                                <div class="bg-light rounded-circle p-3 me-3">
+                                    <i class="fas fa-gem text-danger fa-lg"></i>
+                                </div>
+                                <div>
+                                    <h6 class="fw-bold">Premium Quality</h6>
+                                    <p class="text-muted small mb-0">Every brick meets highest industry standards</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <div class="d-flex align-items-start">
+                                <div class="bg-light rounded-circle p-3 me-3">
+                                    <i class="fas fa-truck text-danger fa-lg"></i>
+                                </div>
+                                <div>
+                                    <h6 class="fw-bold">Timely Delivery</h6>
+                                    <p class="text-muted small mb-0">On-time delivery across Kathmandu Valley</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Stats Section -->
+<section class="py-5 bg-light">
+    <div class="container">
+        <div class="text-center mb-5">
+            <h2 class="fw-bold mb-3">Our Impact in Numbers</h2>
+            <p class="lead text-muted">Building trust one brick at a time</p>
+        </div>
+        
+        <div class="row g-4">
+            <div class="col-md-3 col-6">
+                <div class="card border-0 shadow-sm h-100">
+                    <div class="card-body text-center p-4">
+                        <div class="display-4 fw-bold text-danger mb-2">{{ stats.years_experience }}+</div>
+                        <h5 class="text-muted">Years Experience</h5>
+                        <p class="small text-muted mb-0">Serving since 2008</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-3 col-6">
+                <div class="card border-0 shadow-sm h-100">
+                    <div class="card-body text-center p-4">
+                        <div class="display-4 fw-bold text-danger mb-2">{{ stats.projects_completed }}+</div>
+                        <h5 class="text-muted">Projects Completed</h5>
+                        <p class="small text-muted mb-0">Residential & commercial</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-3 col-6">
+                <div class="card border-0 shadow-sm h-100">
+                    <div class="card-body text-center p-4">
+                        <div class="display-4 fw-bold text-danger mb-2">{{ stats.happy_customers }}+</div>
+                        <h5 class="text-muted">Happy Customers</h5>
+                        <p class="small text-muted mb-0">Trusted by thousands</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-3 col-6">
+                <div class="card border-0 shadow-sm h-100">
+                    <div class="card-body text-center p-4">
+                        <div class="display-4 fw-bold text-danger mb-2">{{ stats.bricks_sold }}+</div>
+                        <h5 class="text-muted">Bricks Sold</h5>
+                        <p class="small text-muted mb-0">Quality guaranteed</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Our Team Section -->
+<section id="our-team" class="py-5">
+    <div class="container">
+        <div class="text-center mb-5">
+            <h2 class="fw-bold mb-3">Meet Our Leadership Team</h2>
+            <p class="lead text-muted">Experienced professionals guiding our success</p>
+        </div>
+        
+        <div class="row g-4">
+            {% for member in team %}
+            <div class="col-lg-3 col-md-6">
+                <div class="card border-0 shadow-sm h-100 team-card">
+                    <div class="card-body text-center p-4">
+                        <div class="team-avatar mx-auto mb-3">
+                            <div class="avatar-placeholder rounded-circle d-flex align-items-center justify-content-center mx-auto">
+                                <i class="fas fa-user fa-3x text-white"></i>
+                            </div>
+                        </div>
+                        <h5 class="fw-bold mb-2">{{ member.name }}</h5>
+                        <p class="text-danger fw-semibold mb-2">{{ member.position }}</p>
+                        <p class="text-muted small mb-3">{{ member.experience }} Experience</p>
+                        
+                        {% if member.name == "Sachin Gupta" %}
+                        <span class="badge bg-light text-dark mb-2"><i class="fas fa-crown me-1"></i> Founder</span>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        
+        <div class="text-center mt-5">
+            <p class="lead mb-4">Our team brings together decades of combined experience in construction, materials science, and customer service.</p>
+            <a href="{% url 'contact' %}" class="btn btn-primary btn-lg">
+                <i class="fas fa-comments me-2"></i> Talk to Our Team
+            </a>
+        </div>
+    </div>
+</section>
+
+<!-- Values Section -->
+<section class="py-5 bg-light">
+    <div class="container">
+        <div class="text-center mb-5">
+            <h2 class="fw-bold mb-3">Our Core Values</h2>
+            <p class="lead text-muted">Principles that define who we are</p>
+        </div>
+        
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="card border-0 shadow-sm h-100">
+                    <div class="card-body text-center p-4">
+                        <div class="icon-wrapper mb-4">
+                            <div class="bg-danger rounded-circle d-inline-flex align-items-center justify-content-center p-3">
+                                <i class="fas fa-medal fa-2x text-white"></i>
+                            </div>
+                        </div>
+                        <h4 class="fw-bold mb-3">Uncompromising Quality</h4>
+                        <p class="text-muted">We never cut corners. Every brick undergoes rigorous testing to ensure it meets our high standards for durability, strength, and consistency.</p>
+                        <div class="mt-3">
+                            <span class="badge bg-light text-dark me-2">ISO Certified</span>
+                            <span class="badge bg-light text-dark">Quality Controlled</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-4">
+                <div class="card border-0 shadow-sm h-100">
+                    <div class="card-body text-center p-4">
+                        <div class="icon-wrapper mb-4">
+                            <div class="bg-danger rounded-circle d-inline-flex align-items-center justify-content-center p-3">
+                                <i class="fas fa-handshake fa-2x text-white"></i>
+                            </div>
+                        </div>
+                        <h4 class="fw-bold mb-3">Customer Commitment</h4>
+                        <p class="text-muted">Your satisfaction is our priority. From expert advice to reliable delivery, we're committed to making your construction journey smooth.</p>
+                        <div class="mt-3">
+                            <span class="badge bg-light text-dark me-2">24/7 Support</span>
+                            <span class="badge bg-light text-dark">Free Consultations</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-4">
+                <div class="card border-0 shadow-sm h-100">
+                    <div class="card-body text-center p-4">
+                        <div class="icon-wrapper mb-4">
+                            <div class="bg-danger rounded-circle d-inline-flex align-items-center justify-content-center p-3">
+                                <i class="fas fa-leaf fa-2x text-white"></i>
+                            </div>
+                        </div>
+                        <h4 class="fw-bold mb-3">Sustainable Practices</h4>
+                        <p class="text-muted">We care for our environment. Our manufacturing processes are designed to minimize ecological impact while maximizing efficiency.</p>
+                        <div class="mt-3">
+                            <span class="badge bg-light text-dark me-2">Eco-friendly</span>
+                            <span class="badge bg-light text-dark">Energy Efficient</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- CTA Section -->
+<section class="py-5 text-white" style="background: linear-gradient(135deg, #dc3545 0%, #b02a37 100%);">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-lg-8">
+                <h2 class="fw-bold mb-3">Ready to Start Your Project?</h2>
+                <p class="lead mb-0">Get expert advice and premium materials for your construction needs. Contact us today for a free consultation.</p>
+            </div>
+            <div class="col-lg-4 text-lg-end mt-4 mt-lg-0">
+                <div class="d-flex flex-column flex-lg-row gap-3">
+                    <a href="{% url 'contact' %}" class="btn btn-light btn-lg">
+                        <i class="fas fa-phone-alt me-2"></i> Contact Us
+                    </a>
+                    <a href="tel:+977-1-1234567" class="btn btn-outline-light btn-lg">
+                        <i class="fas fa-phone me-2"></i> Call Now
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+.hero-section {
+    min-height: 70vh;
+    display: flex;
+    align-items: center;
+}
+
+.team-card {
+    transition: all 0.3s ease;
+    border-radius: 15px;
+    overflow: hidden;
+}
+
+.team-card:hover {
+    transform: translateY(-10px);
+    box-shadow: 0 15px 30px rgba(0, 0, 0, 0.1) !important;
+}
+
+.avatar-placeholder {
+    width: 120px;
+    height: 120px;
+    background: linear-gradient(135deg, #dc3545 0%, #b02a37 100%);
+}
+
+.card {
+    border-radius: 15px;
+    border: 1px solid #eee;
+}
+
+.icon-wrapper .rounded-circle {
+    width: 80px;
+    height: 80px;
+}
+
+.badge {
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-weight: 500;
+}
+
+.bg-danger {
+    background-color: #dc3545 !important;
+}
+
+.text-danger {
+    color: #dc3545 !important;
+}
+
+.btn-primary {
+    background-color: #0d6efd;
+    border-color: #0d6efd;
+    padding: 12px 30px;
+    border-radius: 10px;
+    font-weight: 600;
+}
+
+.btn-primary:hover {
+    background-color: #0b5ed7;
+    border-color: #0a58ca;
+    transform: translateY(-2px);
+    transition: all 0.3s ease;
+}
+
+.btn-outline-light:hover {
+    background-color: rgba(255, 255, 255, 0.1);
+}
+
+.rounded-3 {
+    border-radius: 20px !important;
+}
+
+.shadow-sm {
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08) !important;
+}
+</style>
+{% endblock %}

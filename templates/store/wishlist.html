@@ -1,0 +1,195 @@
+{% extends "store/base.html" %}
+{% load static %}
+
+{% block title %}My Wishlist | BrickShop{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="mb-0">❤️ My Wishlist</h2>
+        <span class="badge bg-danger rounded-pill p-2">{{ bricks|length }} items</span>
+    </div>
+
+    {% if bricks %}
+        <div class="row">
+            {% for brick in bricks %}
+            <div class="col-md-4 mb-4">
+                <div class="card h-100 shadow-sm border-0">
+                    {% if brick.image %}
+                        <img src="{{ brick.image.url }}" class="card-img-top" alt="{{ brick.name }}" 
+                             style="height: 220px; object-fit: cover; border-radius: 8px 8px 0 0;">
+                    {% else %}
+                        <div class="bg-light d-flex align-items-center justify-content-center" style="height: 220px; border-radius: 8px 8px 0 0;">
+                            <i class="fas fa-cube fa-4x text-muted"></i>
+                        </div>
+                    {% endif %}
+                    
+                    <div class="card-body">
+                        <h5 class="card-title">{{ brick.name }}</h5>
+                        <p class="card-text text-muted">{{ brick.description|truncatechars:100 }}</p>
+                        
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <div>
+                                <h4 class="text-danger mb-0">Rs {{ brick.get_discounted_price|floatformat:2 }}</h4>
+                                <small class="text-muted">per 1000 bricks</small>
+                                {% if brick.discount_percent > 0 %}
+                                    <div class="mt-1">
+                                        <span class="badge bg-success">{{ brick.discount_percent }}% OFF</span>
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        
+                        <div class="d-flex gap-2">
+                            <a href="{% url 'brick_detail' brick.id %}" class="btn btn-primary btn-sm flex-grow-1">
+                                <i class="fas fa-eye me-1"></i> View Details
+                            </a>
+                            {% if user.is_authenticated %}
+                            <button class="btn btn-danger btn-sm remove-from-wishlist" 
+                                    data-brick-id="{{ brick.id }}"
+                                    data-brick-name="{{ brick.name }}">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        
+        <!-- Clear All Button -->
+        {% if bricks|length > 0 %}
+        <div class="text-center mt-4">
+            <form method="post" action="{% url 'clear_wishlist' %}" id="clear-wishlist-form" class="d-inline">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-outline-danger" 
+                        onclick="return confirm('Are you sure you want to clear your entire wishlist?')">
+                    <i class="fas fa-trash-alt me-2"></i> Clear All Items
+                </button>
+            </form>
+        </div>
+        {% endif %}
+    {% else %}
+        <div class="text-center py-5">
+            <div class="mb-4">
+                <i class="fas fa-heart-broken fa-4x text-muted"></i>
+            </div>
+            <h3 class="mb-3">Your Wishlist is Empty</h3>
+            <p class="text-muted mb-4">Start adding bricks you love to your wishlist!</p>
+            <a href="{% url 'home' %}" class="btn btn-danger btn-lg">
+                <i class="fas fa-home me-2"></i> Browse Bricks
+            </a>
+        </div>
+    {% endif %}
+</div>
+
+<!-- JavaScript for AJAX removal -->
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Handle remove from wishlist with AJAX
+    const removeButtons = document.querySelectorAll('.remove-from-wishlist');
+    
+    removeButtons.forEach(button => {
+        button.addEventListener('click', function(e) {
+            e.preventDefault();
+            
+            const brickId = this.getAttribute('data-brick-id');
+            const brickName = this.getAttribute('data-brick-name');
+            
+            if (!confirm(`Remove "${brickName}" from wishlist?`)) {
+                return;
+            }
+            
+            // Show loading state
+            const originalHTML = this.innerHTML;
+            this.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
+            this.disabled = true;
+            
+            // Send AJAX request
+            fetch(`/wishlist/remove/${brickId}/`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                    'X-CSRFToken': '{{ csrf_token }}',
+                    'X-Requested-With': 'XMLHttpRequest'
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    // Remove the card from DOM
+                    const card = this.closest('.col-md-4');
+                    card.style.opacity = '0.5';
+                    
+                    setTimeout(() => {
+                        card.remove();
+                        
+                        // Update item count
+                        const itemCount = document.querySelector('.badge.bg-danger');
+                        if (itemCount) {
+                            const newCount = parseInt(itemCount.textContent) - 1;
+                            itemCount.textContent = newCount + ' items';
+                            
+                            // If no items left, show empty message
+                            if (newCount === 0) {
+                                location.reload(); // Reload to show empty state
+                            }
+                        }
+                        
+                        // Show success message
+                        showNotification(data.message, 'success');
+                    }, 300);
+                } else {
+                    showNotification(data.message || 'Failed to remove item', 'error');
+                    this.innerHTML = originalHTML;
+                    this.disabled = false;
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                showNotification('An error occurred. Please try again.', 'error');
+                this.innerHTML = originalHTML;
+                this.disabled = false;
+            });
+        });
+    });
+    
+    function showNotification(message, type) {
+        // Create notification element
+        const notification = document.createElement('div');
+        notification.className = `alert alert-${type === 'success' ? 'success' : 'danger'} alert-dismissible fade show`;
+        notification.style.cssText = `
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 9999;
+            min-width: 300px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        `;
+        notification.innerHTML = `
+            ${message}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        `;
+        
+        document.body.appendChild(notification);
+        
+        // Auto remove after 3 seconds
+        setTimeout(() => {
+            notification.remove();
+        }, 3000);
+    }
+});
+</script>
+
+<!-- Fallback for non-JavaScript -->
+<noscript>
+    <style>
+        .remove-from-wishlist { display: none; }
+    </style>
+    <div class="alert alert-warning">
+        <i class="fas fa-exclamation-triangle me-2"></i>
+        JavaScript is disabled. Please enable JavaScript for full wishlist functionality.
+    </div>
+</noscript>
+{% endblock %}

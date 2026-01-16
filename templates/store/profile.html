@@ -1,0 +1,247 @@
+{% extends "store/base.html" %}
+{% load static %}
+
+{% block title %}My Profile - BrickShop{% endblock %}
+
+{% block content %}
+<div class="profile-page py-5">
+    <div class="container">
+        <div class="row">
+            <!-- Sidebar -->
+            <div class="col-lg-3 mb-4">
+                <div class="card profile-sidebar shadow-sm border-0">
+                    <div class="card-body p-4">
+                        <!-- User Info -->
+                        <div class="text-center mb-4">
+                            {% if profile.profile_picture %}
+                                <img src="{{ profile.profile_picture.url }}" class="rounded-circle mb-3" width="120" height="120" alt="Profile Picture">
+                            {% else %}
+                                <div class="profile-avatar mb-3">
+                                    <i class="fas fa-user-circle fa-5x text-kathmandu-red"></i>
+                                </div>
+                            {% endif %}
+                            <h5 class="mb-1">{{ user.get_full_name|default:user.username }}</h5>
+                            <p class="text-muted small mb-0">{{ user.email }}</p>
+                            {% if profile.company_name %}
+                                <p class="text-muted small"><i class="fas fa-building me-1"></i> {{ profile.company_name }}</p>
+                            {% endif %}
+                        </div>
+                        
+                        <!-- Navigation -->
+                        <div class="profile-nav">
+                            <a href="{% url 'profile' %}" class="profile-nav-item active">
+                                <i class="fas fa-user-circle me-2"></i> Profile
+                            </a>
+                            <a href="{% url 'my_orders' %}" class="profile-nav-item">
+                                <i class="fas fa-shopping-bag me-2"></i> My Orders
+                                {% if orders_count %}
+                                    <span class="badge bg-kathmandu-red rounded-pill ms-auto">{{ orders_count }}</span>
+                                {% endif %}
+                            </a>
+                            <a href="{% url 'wishlist' %}" class="profile-nav-item">
+                                <i class="fas fa-heart me-2"></i> Wishlist
+                                {% if wishlist_count %}
+                                    <span class="badge bg-kathmandu-red rounded-pill ms-auto">{{ wishlist_count }}</span>
+                                {% endif %}
+                            </a>
+                            <a href="{% url 'password_reset' %}" class="profile-nav-item">
+                                <i class="fas fa-key me-2"></i> Change Password
+                            </a>
+                            <hr class="my-2">
+                            <a href="{% url 'logout' %}" class="profile-nav-item text-danger">
+                                <i class="fas fa-sign-out-alt me-2"></i> Logout
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Main Content -->
+            <div class="col-lg-9">
+                <!-- Profile Form -->
+                <div class="card shadow-sm border-0 mb-4">
+                    <div class="card-header bg-white border-0 py-3">
+                        <h4 class="mb-0"><i class="fas fa-user-edit me-2"></i> Edit Profile</h4>
+                    </div>
+                    <div class="card-body p-4">
+                        <form method="post" enctype="multipart/form-data" novalidate>
+                            {% csrf_token %}
+                            
+                            <h5 class="mb-3 text-kathmandu-red"><i class="fas fa-user me-2"></i> Personal Information</h5>
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">Username</label>
+                                    <input type="text" class="form-control" value="{{ user.username }}" readonly>
+                                    <div class="form-text">Username cannot be changed</div>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">Email Address</label>
+                                    <input type="email" name="email" class="form-control" value="{{ u_form.email.value|default:user.email }}" required>
+                                    {% if u_form.email.errors %}
+                                        <div class="text-danger small mt-1">{{ u_form.email.errors }}</div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">First Name</label>
+                                    <input type="text" name="first_name" class="form-control" value="{{ u_form.first_name.value|default:user.first_name }}">
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">Last Name</label>
+                                    <input type="text" name="last_name" class="form-control" value="{{ u_form.last_name.value|default:user.last_name }}">
+                                </div>
+                            </div>
+                            
+                            <hr class="my-4">
+                            <h5 class="mb-3 text-kathmandu-red"><i class="fas fa-address-card me-2"></i> Contact Information</h5>
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">Phone Number</label>
+                                    <input type="tel" name="phone" class="form-control" value="{{ p_form.phone.value|default:profile.phone }}">
+                                    {% if p_form.phone.errors %}
+                                        <div class="text-danger small mt-1">{{ p_form.phone.errors }}</div>
+                                    {% endif %}
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">Company Name</label>
+                                    <input type="text" name="company_name" class="form-control" value="{{ p_form.company_name.value|default:profile.company_name }}">
+                                </div>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label class="form-label">Address</label>
+                                <textarea name="address" class="form-control" rows="3">{{ p_form.address.value|default:profile.address }}</textarea>
+                                {% if p_form.address.errors %}
+                                    <div class="text-danger small mt-1">{{ p_form.address.errors }}</div>
+                                {% endif %}
+                            </div>
+                            
+                            <hr class="my-4">
+                            <h5 class="mb-3 text-kathmandu-red"><i class="fas fa-image me-2"></i> Profile Picture</h5>
+                            <div class="row align-items-center">
+                                <div class="col-md-4 mb-3">
+                                    <div class="profile-picture-preview">
+                                        {% if profile.profile_picture %}
+                                            <img src="{{ profile.profile_picture.url }}" id="profilePicturePreview" class="img-fluid rounded" alt="Current Profile Picture">
+                                        {% else %}
+                                            <div class="text-center py-4 bg-light rounded">
+                                                <i class="fas fa-user-circle fa-4x text-muted mb-2"></i>
+                                                <p class="small text-muted mb-0">No profile picture</p>
+                                            </div>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                                <div class="col-md-8 mb-3">
+                                    <div class="mb-3">
+                                        <label for="id_profile_picture" class="form-label">Upload New Picture</label>
+                                        <input type="file" name="profile_picture" id="id_profile_picture" class="form-control" accept="image/*">
+                                        {% if p_form.profile_picture.errors %}
+                                            <div class="text-danger small mt-1">{{ p_form.profile_picture.errors }}</div>
+                                        {% endif %}
+                                        <div class="form-text">Maximum file size: 2MB. Supported formats: JPG, PNG, GIF.</div>
+                                    </div>
+                                    {% if profile.profile_picture %}
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox" name="remove_profile_picture" id="removeProfilePicture">
+                                            <label class="form-check-label" for="removeProfilePicture">
+                                                Remove current profile picture
+                                            </label>
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            
+                            <div class="d-flex justify-content-between mt-4">
+                                <a href="{% url 'home' %}" class="btn btn-outline-secondary">
+                                    <i class="fas fa-times me-2"></i> Cancel
+                                </a>
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="fas fa-save me-2"></i> Save Changes
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+                
+                <!-- Account Stats -->
+                <div class="row">
+                    <div class="col-md-4 mb-3">
+                        <div class="card stat-card h-100">
+                            <div class="card-body text-center p-4">
+                                <i class="fas fa-shopping-bag fa-2x text-kathmandu-red mb-3"></i>
+                                <h3 class="mb-2">{{ orders_count|default:"0" }}</h3>
+                                <p class="text-muted mb-0">Total Orders</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <div class="card stat-card h-100">
+                            <div class="card-body text-center p-4">
+                                <i class="fas fa-heart fa-2x text-kathmandu-red mb-3"></i>
+                                <h3 class="mb-2">{{ wishlist_count|default:"0" }}</h3>
+                                <p class="text-muted mb-0">Wishlist Items</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <div class="card stat-card h-100">
+                            <div class="card-body text-center p-4">
+                                <i class="fas fa-calendar-alt fa-2x text-kathmandu-red mb-3"></i>
+                                <h3 class="mb-2">{{ user.date_joined|date:"M Y" }}</h3>
+                                <p class="text-muted mb-0">Member Since</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Profile picture preview
+    const profilePictureInput = document.getElementById('id_profile_picture');
+    const preview = document.getElementById('profilePicturePreview');
+    
+    if (profilePictureInput && preview) {
+        profilePictureInput.addEventListener('change', function() {
+            const file = this.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    if (preview.tagName === 'IMG') {
+                        preview.src = e.target.result;
+                    } else {
+                        // Replace the placeholder with an image
+                        const img = document.createElement('img');
+                        img.src = e.target.result;
+                        img.className = 'img-fluid rounded';
+                        img.id = 'profilePicturePreview';
+                        preview.parentNode.replaceChild(img, preview);
+                    }
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+    }
+    
+    // Remove profile picture checkbox
+    const removeCheckbox = document.getElementById('removeProfilePicture');
+    if (removeCheckbox) {
+        removeCheckbox.addEventListener('change', function() {
+            const fileInput = document.getElementById('id_profile_picture');
+            if (this.checked) {
+                fileInput.disabled = true;
+            } else {
+                fileInput.disabled = false;
+            }
+        });
+    }
+});
+</script>
+{% endblock %}

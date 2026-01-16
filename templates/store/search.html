@@ -1,0 +1,556 @@
+{% extends "store/base.html" %}
+{% load static %}
+
+{% block title %}Search Bricks - BrickShop{% endblock %}
+
+{% block content %}
+<div class="search-page py-5">
+    <div class="container">
+        <!-- Search Header -->
+        <div class="search-header mb-5">
+            <h1 class="mb-3">Find Your Bricks</h1>
+            
+            <!-- Search Form -->
+            <form method="get" action="{% url 'search_bricks' %}" class="search-form mb-4">
+                <div class="input-group input-group-lg">
+                    <input type="text" name="q" class="form-control" placeholder="Search bricks by name, type, or description..." value="{{ query|default:'' }}">
+                    <button class="btn btn-primary" type="submit">
+                        <i class="fas fa-search"></i> Search
+                    </button>
+                </div>
+            </form>
+            
+            <!-- Search Stats -->
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    {% if query %}
+                        <p class="mb-0">
+                            Found <span class="fw-bold">{{ bricks|length }}</span> result{{ bricks|length|pluralize }} for "<span class="text-kathmandu-red">{{ query }}</span>"
+                        </p>
+                    {% else %}
+                        <p class="mb-0">Browse our complete brick collection</p>
+                    {% endif %}
+                </div>
+                <div>
+                    <button class="btn btn-outline-secondary" type="button" data-bs-toggle="collapse" data-bs-target="#filterCollapse">
+                        <i class="fas fa-filter me-2"></i> Filters
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Filters Collapse -->
+        <div class="collapse mb-5" id="filterCollapse">
+            <div class="card">
+                <div class="card-body">
+                    <form method="get" action="{% url 'search_bricks' %}" id="filterForm">
+                        <input type="hidden" name="q" value="{{ query }}">
+                        
+                        <div class="row">
+                            <!-- Brick Type -->
+                            <div class="col-md-3 mb-3">
+                                <label class="form-label">Brick Type</label>
+                                <select name="type" class="form-select">
+                                    <option value="">All Types</option>
+                                    <option value="clay" {% if request.GET.type == 'clay' %}selected{% endif %}>Clay Brick</option>
+                                    <option value="concrete" {% if request.GET.type == 'concrete' %}selected{% endif %}>Concrete Brick</option>
+                                    <option value="fly_ash" {% if request.GET.type == 'fly_ash' %}selected{% endif %}>Fly Ash Brick</option>
+                                    <option value="hollow" {% if request.GET.type == 'hollow' %}selected{% endif %}>Hollow Brick</option>
+                                    <option value="paver" {% if request.GET.type == 'paver' %}selected{% endif %}>Paver Block</option>
+                                </select>
+                            </div>
+                            
+                            <!-- Price Range -->
+                            <div class="col-md-3 mb-3">
+                                <label class="form-label">Price Range</label>
+                                <div class="row g-2">
+                                    <div class="col">
+                                        <input type="number" name="min_price" class="form-control" placeholder="Min" value="{{ request.GET.min_price }}">
+                                    </div>
+                                    <div class="col">
+                                        <input type="number" name="max_price" class="form-control" placeholder="Max" value="{{ request.GET.max_price }}">
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Stock Status -->
+                            <div class="col-md-3 mb-3">
+                                <label class="form-label">Stock Status</label>
+                                <select name="stock" class="form-select">
+                                    <option value="">Any</option>
+                                    <option value="in_stock" {% if request.GET.stock == 'in_stock' %}selected{% endif %}>In Stock</option>
+                                    <option value="low_stock" {% if request.GET.stock == 'low_stock' %}selected{% endif %}>Low Stock</option>
+                                </select>
+                            </div>
+                            
+                            <!-- Sort By -->
+                            <div class="col-md-3 mb-3">
+                                <label class="form-label">Sort By</label>
+                                <select name="sort" class="form-select">
+                                    <option value="name" {% if request.GET.sort == 'name' %}selected{% endif %}>Name A-Z</option>
+                                    <option value="-name" {% if request.GET.sort == '-name' %}selected{% endif %}>Name Z-A</option>
+                                    <option value="price" {% if request.GET.sort == 'price' %}selected{% endif %}>Price: Low to High</option>
+                                    <option value="-price" {% if request.GET.sort == '-price' %}selected{% endif %}>Price: High to Low</option>
+                                    <option value="-created_at" {% if request.GET.sort == '-created_at' %}selected{% endif %}>Newest First</option>
+                                    <option value="created_at" {% if request.GET.sort == 'created_at' %}selected{% endif %}>Oldest First</option>
+                                </select>
+                            </div>
+                        </div>
+                        
+                        <div class="row">
+                            <!-- Discount Filter -->
+                            <div class="col-md-6 mb-3">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" name="discount" id="discountFilter" value="1" {% if request.GET.discount %}checked{% endif %}>
+                                    <label class="form-check-label" for="discountFilter">
+                                        Show only discounted items
+                                    </label>
+                                </div>
+                            </div>
+                            
+                            <!-- Featured Filter -->
+                            <div class="col-md-6 mb-3">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" name="featured" id="featuredFilter" value="1" {% if request.GET.featured %}checked{% endif %}>
+                                    <label class="form-check-label" for="featuredFilter">
+                                        Show only featured bricks
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="d-flex justify-content-between">
+                            <a href="{% url 'search_bricks' %}" class="btn btn-outline-secondary">Clear Filters</a>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-filter me-2"></i> Apply Filters
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Search Results -->
+        {% if bricks %}
+            <!-- View Toggle -->
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div class="btn-group" role="group">
+                    <button type="button" class="btn btn-outline-secondary active" id="gridView">
+                        <i class="fas fa-th"></i>
+                    </button>
+                    <button type="button" class="btn btn-outline-secondary" id="listView">
+                        <i class="fas fa-list"></i>
+                    </button>
+                </div>
+                <div class="d-flex align-items-center gap-3">
+                    <span class="text-muted">{{ bricks|length }} items</span>
+                    <div class="dropdown">
+                        <button class="btn btn-outline-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown">
+                            {{ per_page|default:"12" }} per page
+                        </button>
+                        <ul class="dropdown-menu">
+                            <li><a class="dropdown-item" href="?{% if query %}q={{ query }}&{% endif %}per_page=12">12 per page</a></li>
+                            <li><a class="dropdown-item" href="?{% if query %}q={{ query }}&{% endif %}per_page=24">24 per page</a></li>
+                            <li><a class="dropdown-item" href="?{% if query %}q={{ query }}&{% endif %}per_page=48">48 per page</a></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Grid View -->
+            <div id="gridViewContent">
+                <div class="row">
+                    {% for brick in bricks %}
+                    <div class="col-md-4 col-lg-3 mb-4">
+                        <div class="card product-card h-100">
+                            {% if brick.image %}
+                                <img src="{{ brick.image.url }}" class="card-img-top" alt="{{ brick.name }}" style="height: 200px; object-fit: cover;">
+                            {% else %}
+                                <div class="bg-light d-flex align-items-center justify-content-center" style="height: 200px;">
+                                    <i class="fas fa-cube fa-3x text-muted"></i>
+                                </div>
+                            {% endif %}
+                            
+                            <!-- Badges -->
+                            <div class="card-badges">
+                                {% if brick.is_featured %}
+                                    <span class="badge-featured">Featured</span>
+                                {% endif %}
+                                {% if brick.discount_percent > 0 %}
+                                    <span class="badge-discount">{{ brick.discount_percent }}% OFF</span>
+                                {% endif %}
+                            </div>
+                            
+                            <!-- Wishlist Button -->
+                            <button class="btn btn-sm wishlist-btn" data-brick-id="{{ brick.id }}" title="Add to wishlist">
+                                <i class="far fa-heart"></i>
+                            </button>
+                            
+                            <div class="card-body">
+                                <h6 class="card-title">{{ brick.name }}</h6>
+                                <p class="card-text text-muted small mb-3">{{ brick.description|truncatechars:60 }}</p>
+                                
+                                <div class="d-flex justify-content-between align-items-center mb-3">
+                                    <div>
+                                        <div class="fw-bold text-kathmandu-red">Rs {{ brick.get_discounted_price|floatformat:2 }}</div>
+                                        {% if brick.discount_percent > 0 %}
+                                            <small class="text-muted text-decoration-line-through">Rs {{ brick.price_per_1000|floatformat:2 }}</small>
+                                        {% endif %}
+                                    </div>
+                                    <span class="badge bg-light text-dark">{{ brick.get_brick_type_display }}</span>
+                                </div>
+                                
+                                <div class="d-grid gap-2">
+                                    <a href="{% url 'brick_detail' brick.id %}" class="btn btn-outline-primary btn-sm">
+                                        <i class="fas fa-eye me-1"></i> View Details
+                                    </a>
+                                    <a href="{% url 'place_order' brick.id %}" class="btn btn-primary btn-sm">
+                                        <i class="fas fa-shopping-cart me-1"></i> Order Now
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            
+            <!-- List View (Hidden by default) -->
+            <div id="listViewContent" style="display: none;">
+                <div class="list-view">
+                    {% for brick in bricks %}
+                    <div class="list-item card mb-3">
+                        <div class="row g-0">
+                            <div class="col-md-3">
+                                {% if brick.image %}
+                                    <img src="{{ brick.image.url }}" class="img-fluid rounded-start" alt="{{ brick.name }}" style="height: 200px; object-fit: cover;">
+                                {% else %}
+                                    <div class="bg-light h-100 d-flex align-items-center justify-content-center">
+                                        <i class="fas fa-cube fa-3x text-muted"></i>
+                                    </div>
+                                {% endif %}
+                            </div>
+                            <div class="col-md-9">
+                                <div class="card-body">
+                                    <div class="d-flex justify-content-between">
+                                        <div class="flex-grow-1">
+                                            <h5 class="card-title">{{ brick.name }}</h5>
+                                            <p class="card-text text-muted">{{ brick.description|truncatechars:150 }}</p>
+                                            
+                                            <div class="d-flex align-items-center mb-3">
+                                                <span class="badge bg-light text-dark me-3">{{ brick.get_brick_type_display }}</span>
+                                                {% if brick.is_featured %}
+                                                    <span class="badge bg-warning me-2">Featured</span>
+                                                {% endif %}
+                                                {% if brick.discount_percent > 0 %}
+                                                    <span class="badge bg-danger me-2">{{ brick.discount_percent }}% OFF</span>
+                                                {% endif %}
+                                                <span class="text-muted">
+                                                    <i class="fas fa-cube me-1"></i> Stock: {{ brick.stock|floatformat:0 }} pcs
+                                                </span>
+                                            </div>
+                                        </div>
+                                        <div class="text-end">
+                                            <div class="fw-bold text-kathmandu-red fs-4 mb-2">Rs {{ brick.get_discounted_price|floatformat:2 }}</div>
+                                            {% if brick.discount_percent > 0 %}
+                                                <small class="text-muted text-decoration-line-through d-block">Rs {{ brick.price_per_1000|floatformat:2 }}</small>
+                                            {% endif %}
+                                            <small class="text-muted d-block">per 1000 pieces</small>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <div class="btn-group">
+                                            <button class="btn btn-sm btn-outline-primary wishlist-btn" data-brick-id="{{ brick.id }}">
+                                                <i class="far fa-heart me-1"></i> Wishlist
+                                            </button>
+                                            <a href="{% url 'brick_detail' brick.id %}" class="btn btn-sm btn-outline-secondary">
+                                                <i class="fas fa-eye me-1"></i> Details
+                                            </a>
+                                            <a href="https://wa.me/9779824589706?text=Hello%20BrickShop!%20I'm%20interested%20in%20{{ brick.name|urlencode }}" 
+                                               class="btn btn-sm btn-success" target="_blank">
+                                                <i class="fab fa-whatsapp me-1"></i> WhatsApp
+                                            </a>
+                                        </div>
+                                        <a href="{% url 'place_order' brick.id %}" class="btn btn-primary">
+                                            <i class="fas fa-shopping-cart me-2"></i> Order Now
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            
+            <!-- Pagination -->
+            {% if bricks.has_other_pages %}
+            <nav aria-label="Page navigation" class="mt-5">
+                <ul class="pagination justify-content-center">
+                    {% if bricks.has_previous %}
+                        <li class="page-item">
+                            <a class="page-link" href="?{% if query %}q={{ query }}&{% endif %}page=1" aria-label="First">
+                                <span aria-hidden="true">&laquo;&laquo;</span>
+                            </a>
+                        </li>
+                        <li class="page-item">
+                            <a class="page-link" href="?{% if query %}q={{ query }}&{% endif %}page={{ bricks.previous_page_number }}" aria-label="Previous">
+                                <span aria-hidden="true">&laquo;</span>
+                            </a>
+                        </li>
+                    {% endif %}
+                    
+                    {% for num in bricks.paginator.page_range %}
+                        {% if bricks.number == num %}
+                            <li class="page-item active"><span class="page-link">{{ num }}</span></li>
+                        {% elif num > bricks.number|add:'-3' and num < bricks.number|add:'3' %}
+                            <li class="page-item"><a class="page-link" href="?{% if query %}q={{ query }}&{% endif %}page={{ num }}">{{ num }}</a></li>
+                        {% endif %}
+                    {% endfor %}
+                    
+                    {% if bricks.has_next %}
+                        <li class="page-item">
+                            <a class="page-link" href="?{% if query %}q={{ query }}&{% endif %}page={{ bricks.next_page_number }}" aria-label="Next">
+                                <span aria-hidden="true">&raquo;</span>
+                            </a>
+                        </li>
+                        <li class="page-item">
+                            <a class="page-link" href="?{% if query %}q={{ query }}&{% endif %}page={{ bricks.paginator.num_pages }}" aria-label="Last">
+                                <span aria-hidden="true">&raquo;&raquo;</span>
+                            </a>
+                        </li>
+                    {% endif %}
+                </ul>
+            </nav>
+            {% endif %}
+            
+        {% else %}
+            <!-- No Results -->
+            <div class="text-center py-5">
+                <div class="no-results-icon mb-4">
+                    <i class="fas fa-search fa-4x text-muted"></i>
+                </div>
+                <h4 class="mb-3">No bricks found</h4>
+                {% if query %}
+                    <p class="text-muted mb-4">We couldn't find any bricks matching "{{ query }}"</p>
+                {% else %}
+                    <p class="text-muted mb-4">No bricks are currently available</p>
+                {% endif %}
+                <div class="d-flex flex-column flex-md-row gap-3 justify-content-center">
+                    <a href="{% url 'search_bricks' %}" class="btn btn-outline-primary">
+                        <i class="fas fa-undo me-2"></i> View All Bricks
+                    </a>
+                    <a href="{% url 'contact' %}" class="btn btn-primary">
+                        <i class="fas fa-headset me-2"></i> Contact Support
+                    </a>
+                </div>
+            </div>
+            
+            <!-- Popular Searches -->
+            <div class="mt-5">
+                <h5 class="mb-3">Popular Searches</h5>
+                <div class="d-flex flex-wrap gap-2">
+                    <a href="?q=clay" class="btn btn-outline-secondary">Clay Bricks</a>
+                    <a href="?q=concrete" class="btn btn-outline-secondary">Concrete Bricks</a>
+                    <a href="?q=paver" class="btn btn-outline-secondary">Paver Blocks</a>
+                    <a href="?q=discount" class="btn btn-outline-secondary">Discounted Bricks</a>
+                    <a href="?q=featured" class="btn btn-outline-secondary">Featured Bricks</a>
+                </div>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // View toggle
+    const gridViewBtn = document.getElementById('gridView');
+    const listViewBtn = document.getElementById('listView');
+    const gridViewContent = document.getElementById('gridViewContent');
+    const listViewContent = document.getElementById('listViewContent');
+    
+    gridViewBtn.addEventListener('click', function() {
+        this.classList.add('active');
+        listViewBtn.classList.remove('active');
+        gridViewContent.style.display = 'block';
+        listViewContent.style.display = 'none';
+    });
+    
+    listViewBtn.addEventListener('click', function() {
+        this.classList.add('active');
+        gridViewBtn.classList.remove('active');
+        gridViewContent.style.display = 'none';
+        listViewContent.style.display = 'block';
+    });
+    
+    // Wishlist buttons
+    document.querySelectorAll('.wishlist-btn').forEach(button => {
+        button.addEventListener('click', function() {
+            const brickId = this.dataset.brickId;
+            const icon = this.querySelector('i');
+            
+            // Toggle icon
+            if (icon.classList.contains('far')) {
+                icon.classList.remove('far');
+                icon.classList.add('fas', 'text-danger');
+                this.classList.add('active');
+                showToast('Added to wishlist!', 'success');
+            } else {
+                icon.classList.remove('fas', 'text-danger');
+                icon.classList.add('far');
+                this.classList.remove('active');
+                showToast('Removed from wishlist', 'info');
+            }
+            
+            // Update wishlist count
+            updateWishlistCount();
+        });
+    });
+    
+    // Filter form submission with loading
+    const filterForm = document.getElementById('filterForm');
+    if (filterForm) {
+        filterForm.addEventListener('submit', function() {
+            const submitBtn = this.querySelector('button[type="submit"]');
+            const originalText = submitBtn.innerHTML;
+            submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm"></span> Applying...';
+            submitBtn.disabled = true;
+        });
+    }
+    
+    function updateWishlistCount() {
+        // This would normally make an API call
+        // For now, just update the count in the navbar
+        const activeWishlistBtns = document.querySelectorAll('.wishlist-btn.active').length;
+        const wishlistCountEl = document.querySelector('.wishlist-count');
+        
+        if (wishlistCountEl) {
+            wishlistCountEl.textContent = activeWishlistBtns;
+            if (activeWishlistBtns > 0) {
+                wishlistCountEl.style.display = 'inline-block';
+            } else {
+                wishlistCountEl.style.display = 'none';
+            }
+        }
+    }
+    
+    function showToast(message, type = 'info') {
+        const toast = document.createElement('div');
+        toast.className = `toast align-items-center text-white bg-${type === 'success' ? 'success' : 'info'} border-0`;
+        toast.setAttribute('role', 'alert');
+        toast.innerHTML = `
+            <div class="d-flex">
+                <div class="toast-body">
+                    ${message}
+                </div>
+                <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+            </div>
+        `;
+        
+        const container = document.querySelector('.toast-container') || createToastContainer();
+        container.appendChild(toast);
+        
+        const bsToast = new bootstrap.Toast(toast);
+        bsToast.show();
+    }
+    
+    function createToastContainer() {
+        const container = document.createElement('div');
+        container.className = 'toast-container position-fixed bottom-0 end-0 p-3';
+        container.style.zIndex = '9999';
+        document.body.appendChild(container);
+        return container;
+    }
+});
+</script>
+
+<style>
+.product-card {
+    position: relative;
+    transition: all 0.3s ease;
+}
+
+.product-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+}
+
+.card-badges {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.badge-featured {
+    background: #fbbf24;
+    color: #1f2937;
+    padding: 4px 8px;
+    border-radius: 4px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    width: fit-content;
+}
+
+.badge-discount {
+    background: var(--kathmandu-red);
+    color: white;
+    padding: 4px 8px;
+    border-radius: 4px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    width: fit-content;
+}
+
+.wishlist-btn {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    background: white;
+    border: 1px solid #e5e7eb;
+    border-radius: 50%;
+    width: 36px;
+    height: 36px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.3s ease;
+    z-index: 10;
+}
+
+.wishlist-btn:hover {
+    background: var(--kathmandu-red);
+    color: white;
+    border-color: var(--kathmandu-red);
+}
+
+.wishlist-btn.active {
+    background: var(--kathmandu-red);
+    color: white;
+    border-color: var(--kathmandu-red);
+}
+
+.list-item {
+    transition: all 0.3s ease;
+}
+
+.list-item:hover {
+    box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+}
+
+.no-results-icon {
+    opacity: 0.5;
+}
+
+.btn-group .btn-outline-secondary.active {
+    background-color: #6c757d;
+    color: white;
+    border-color: #6c757d;
+}
+</style>
+{% endblock %}

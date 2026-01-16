@@ -1,0 +1,327 @@
+{% extends "store/base.html" %}
+{% load static %}
+
+{% block title %}Order Confirmed - BrickShop{% endblock %}
+
+{% block content %}
+<div class="order-success-page py-5">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-8">
+                <!-- Success Icon -->
+                <div class="text-center mb-5">
+                    <div class="success-icon mb-4">
+                        <div class="icon-circle">
+                            <i class="fas fa-check fa-3x text-white"></i>
+                        </div>
+                    </div>
+                    <h1 class="mb-3">Order Confirmed!</h1>
+                    <p class="lead text-muted">Thank you for your order. We've received it and will process it shortly.</p>
+                    <div class="alert alert-success d-inline-flex align-items-center">
+                        <i class="fas fa-info-circle me-2"></i>
+                        Order #{{ order.id }} has been placed successfully
+                    </div>
+                </div>
+                
+                <!-- Order Details -->
+                <div class="card shadow-sm border-0 mb-4">
+                    <div class="card-body p-4">
+                        <h4 class="mb-4"><i class="fas fa-receipt me-2 text-kathmandu-red"></i> Order Summary</h4>
+                        
+                        <div class="row mb-4">
+                            <div class="col-md-8">
+                                <div class="d-flex mb-3">
+                                    <div class="me-3">
+                                        {% if order.brick.image %}
+                                            <img src="{{ order.brick.image.url }}" class="rounded" width="80" height="80" alt="{{ order.brick.name }}">
+                                        {% else %}
+                                            <div class="bg-light rounded d-flex align-items-center justify-content-center" style="width: 80px; height: 80px;">
+                                                <i class="fas fa-cube fa-2x text-muted"></i>
+                                            </div>
+                                        {% endif %}
+                                    </div>
+                                    <div>
+                                        <h5 class="mb-1">{{ order.brick.name }}</h5>
+                                        <p class="text-muted mb-2">{{ order.brick.get_brick_type_display }}</p>
+                                        <div class="d-flex gap-4">
+                                            <div>
+                                                <small class="text-muted d-block">Quantity</small>
+                                                <strong>{{ order.total_bricks|floatformat:0 }} pcs</strong>
+                                            </div>
+                                            <div>
+                                                <small class="text-muted d-block">Trips</small>
+                                                <strong>{{ order.trips }}</strong>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="bg-light p-3 rounded">
+                                    <div class="d-flex justify-content-between mb-2">
+                                        <span>Order ID:</span>
+                                        <strong>#{{ order.id }}</strong>
+                                    </div>
+                                    <div class="d-flex justify-content-between mb-2">
+                                        <span>Date:</span>
+                                        <span>{{ order.created_at|date:"M d, Y" }}</span>
+                                    </div>
+                                    <div class="d-flex justify-content-between">
+                                        <span>Status:</span>
+                                        <span class="badge bg-success">{{ order.get_status_display }}</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-6">
+                                <h6 class="mb-3">Customer Details</h6>
+                                <div class="mb-2">
+                                    <strong>{{ order.customer_name }}</strong>
+                                </div>
+                                <div class="mb-2">
+                                    <i class="fas fa-phone text-muted me-2"></i>
+                                    {{ order.phone }}
+                                </div>
+                                {% if order.email %}
+                                <div class="mb-2">
+                                    <i class="fas fa-envelope text-muted me-2"></i>
+                                    {{ order.email }}
+                                </div>
+                                {% endif %}
+                                <div class="mb-2">
+                                    <i class="fas fa-map-marker-alt text-muted me-2"></i>
+                                    {{ order.address|linebreaks }}
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <h6 class="mb-3">Payment Summary</h6>
+                                <div class="payment-summary">
+                                    <div class="d-flex justify-content-between mb-2">
+                                        <span>Subtotal:</span>
+                                        <span>Rs {{ order.total_price|floatformat:2 }}</span>
+                                    </div>
+                                    {% if order.discount_applied > 0 %}
+                                    <div class="d-flex justify-content-between mb-2">
+                                        <span>Discount:</span>
+                                        <span class="text-success">- Rs {{ order.discount_applied|floatformat:2 }}</span>
+                                    </div>
+                                    {% endif %}
+                                    <div class="d-flex justify-content-between mb-2">
+                                        <span>Delivery:</span>
+                                        <span>Rs 0.00</span>
+                                    </div>
+                                    <hr class="my-2">
+                                    <div class="d-flex justify-content-between">
+                                        <strong>Total Amount:</strong>
+                                        <strong class="text-kathmandu-red fs-5">Rs {{ order.final_price|floatformat:2 }}</strong>
+                                    </div>
+                                    {% if order.offer %}
+                                    <div class="mt-2 text-end">
+                                        <small class="text-muted">Offer Applied: {{ order.offer.code }}</small>
+                                    </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                        
+                        {% if order.special_instructions %}
+                        <div class="mt-4">
+                            <h6>Special Instructions</h6>
+                            <div class="bg-light p-3 rounded">
+                                {{ order.special_instructions }}
+                            </div>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+                
+                <!-- Next Steps -->
+                <div class="card shadow-sm border-0 mb-4">
+                    <div class="card-body p-4">
+                        <h4 class="mb-4"><i class="fas fa-clipboard-check me-2 text-kathmandu-red"></i> What Happens Next?</h4>
+                        <div class="row">
+                            <div class="col-md-4 mb-3">
+                                <div class="text-center p-3">
+                                    <div class="step-icon mb-3">
+                                        <i class="fas fa-phone-alt fa-2x text-primary"></i>
+                                    </div>
+                                    <h6>1. Order Confirmation</h6>
+                                    <p class="small text-muted mb-0">We'll call you within 30 minutes to confirm the order details.</p>
+                                </div>
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <div class="text-center p-3">
+                                    <div class="step-icon mb-3">
+                                        <i class="fas fa-truck fa-2x text-info"></i>
+                                    </div>
+                                    <h6>2. Dispatch & Delivery</h6>
+                                    <p class="small text-muted mb-0">Bricks will be delivered within 24-48 hours in Kathmandu Valley.</p>
+                                </div>
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <div class="text-center p-3">
+                                    <div class="step-icon mb-3">
+                                        <i class="fas fa-check-circle fa-2x text-success"></i>
+                                    </div>
+                                    <h6>3. Quality Check & Payment</h6>
+                                    <p class="small text-muted mb-0">Inspect bricks upon delivery and make payment.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Contact Information -->
+                <div class="card shadow-sm border-0 mb-4">
+                    <div class="card-body p-4">
+                        <h4 class="mb-4"><i class="fas fa-headset me-2 text-kathmandu-red"></i> Need Help?</h4>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="d-flex mb-3">
+                                    <div class="help-icon me-3">
+                                        <i class="fas fa-phone-alt fa-lg text-kathmandu-red"></i>
+                                    </div>
+                                    <div>
+                                        <h6>Call Us</h6>
+                                        <p class="mb-1">+977 1-1234567</p>
+                                        <small class="text-muted">Available 9AM - 6PM</small>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="d-flex mb-3">
+                                    <div class="help-icon me-3">
+                                        <i class="fab fa-whatsapp fa-lg text-success"></i>
+                                    </div>
+                                    <div>
+                                        <h6>WhatsApp</h6>
+                                        <p class="mb-1">+977 9824589706</p>
+                                        <small class="text-muted">24/7 support</small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Action Buttons -->
+                <div class="text-center">
+                    <div class="d-flex flex-column flex-md-row gap-3 justify-content-center">
+                        <a href="{% url 'my_orders' %}" class="btn btn-primary">
+                            <i class="fas fa-shopping-bag me-2"></i> View All Orders
+                        </a>
+                        <a href="{% url 'home' %}" class="btn btn-outline-primary">
+                            <i class="fas fa-home me-2"></i> Back to Home
+                        </a>
+                        <a href="{% url 'search_bricks' %}" class="btn btn-outline-secondary">
+                            <i class="fas fa-cube me-2"></i> Continue Shopping
+                        </a>
+                    </div>
+                    <div class="mt-4">
+                        <a href="#" class="btn btn-outline-success">
+                            <i class="fas fa-print me-2"></i> Print Receipt
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Print receipt functionality
+    const printBtn = document.querySelector('a[href="#"]');
+    if (printBtn && printBtn.textContent.includes('Print')) {
+        printBtn.addEventListener('click', function(e) {
+            e.preventDefault();
+            window.print();
+        });
+    }
+    
+    // Confetti effect on successful order
+    if (typeof confetti === 'function') {
+        confetti({
+            particleCount: 100,
+            spread: 70,
+            origin: { y: 0.6 }
+        });
+        
+        setTimeout(() => {
+            confetti({
+                particleCount: 50,
+                angle: 60,
+                spread: 55,
+                origin: { x: 0 }
+            });
+            confetti({
+                particleCount: 50,
+                angle: 120,
+                spread: 55,
+                origin: { x: 1 }
+            });
+        }, 250);
+    }
+});
+</script>
+
+<style>
+.icon-circle {
+    width: 100px;
+    height: 100px;
+    background: linear-gradient(135deg, var(--kathmandu-red), #9b2c2c);
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 20px;
+    animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.05); }
+    100% { transform: scale(1); }
+}
+
+.step-icon {
+    width: 60px;
+    height: 60px;
+    background: #f8f9fa;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 15px;
+}
+
+.help-icon {
+    width: 50px;
+    height: 50px;
+    background: #f8f9fa;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+@media print {
+    .navbar, .footer, .btn {
+        display: none !important;
+    }
+    
+    .order-success-page {
+        padding: 0 !important;
+    }
+    
+    .card {
+        border: 1px solid #dee2e6 !important;
+        box-shadow: none !important;
+    }
+}
+</style>
+{% endblock %}

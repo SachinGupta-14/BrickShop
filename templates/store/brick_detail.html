@@ -1,0 +1,328 @@
+{% extends "store/base.html" %}
+{% load static %}
+
+{% block title %}{{ brick.name }} - BrickShop{% endblock %}
+
+{% block content %}
+
+<!-- Breadcrumb -->
+<nav aria-label="breadcrumb" class="bg-light py-3">
+    <div class="container">
+        <ol class="breadcrumb mb-0">
+            <li class="breadcrumb-item"><a href="{% url 'home' %}">Home</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'search_bricks' %}">Bricks</a></li>
+            <li class="breadcrumb-item active" aria-current="page">{{ brick.name }}</li>
+        </ol>
+    </div>
+</nav>
+
+<!-- Brick Detail -->
+<section class="py-5">
+    <div class="container">
+        <div class="row">
+            <!-- Brick Images -->
+            <div class="col-lg-6">
+                <div class="product-gallery mb-4">
+                    <div class="main-image mb-3">
+                        {% if brick.image %}
+                            <img src="{{ brick.image.url }}" id="mainImage" class="img-fluid rounded shadow brick-main-image" alt="{{ brick.name }}" style="cursor: pointer;">
+                        {% else %}
+                            <img src="{% static 'images/default-brick.jpg' %}" id="mainImage" class="img-fluid rounded shadow brick-main-image" alt="{{ brick.name }}">
+                        {% endif %}
+                        {% if brick.discount_percent > 0 %}
+                            <span class="badge-discount position-absolute top-0 start-0 m-3">Save {{ brick.discount_percent }}%</span>
+                        {% endif %}
+                        {% if brick.is_featured %}
+                            <span class="badge-featured position-absolute top-0 end-0 m-3">Featured</span>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Brick Info -->
+            <div class="col-lg-6">
+                <div class="product-info">
+                    <h1 class="mb-3">{{ brick.name }}</h1>
+                    
+                    <div class="d-flex align-items-center mb-4">
+                        <div class="me-4">
+                            <span class="fs-3 fw-bold text-kathmandu-red">Rs {{ brick.get_discounted_price|floatformat:2 }}</span>
+                            {% if brick.discount_percent > 0 %}
+                                <span class="text-muted text-decoration-line-through ms-2">Rs {{ brick.price_per_1000|floatformat:2 }}</span>
+                            {% endif %}
+                            <span class="d-block text-muted">per 1000 pieces</span>
+                        </div>
+                        
+                        <div class="stock-status">
+                            {% if brick.stock > 10000 %}
+                                <span class="badge bg-success"><i class="fas fa-check-circle me-1"></i> In Stock</span>
+                            {% elif brick.stock > 0 %}
+                                <span class="badge bg-warning"><i class="fas fa-exclamation-circle me-1"></i> Limited Stock</span>
+                            {% else %}
+                                <span class="badge bg-danger"><i class="fas fa-times-circle me-1"></i> Out of Stock</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                    
+                    <div class="mb-4">
+                        <h5>Description</h5>
+                        <p>{{ brick.description }}</p>
+                    </div>
+                    
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <div class="info-card p-3 mb-3">
+                                <i class="fas fa-cube text-kathmandu-red me-2"></i>
+                                <strong>Type:</strong> {{ brick.get_brick_type_display }}
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="info-card p-3 mb-3">
+                                <i class="fas fa-boxes text-kathmandu-red me-2"></i>
+                                <strong>Available:</strong> {{ brick.stock|floatformat:0 }} pcs
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Order Calculator -->
+                    <div class="calculator-card p-4 mb-4">
+                        <h5 class="mb-3"><i class="fas fa-calculator me-2"></i> Order Calculator</h5>
+                        <div class="mb-3">
+                            <label class="form-label">Number of Trips (1 Trip = 2000 bricks)</label>
+                            <div class="quantity-input-group">
+                                <button type="button" class="quantity-btn minus">-</button>
+                                <input type="number" class="quantity-input trips-input" value="1" min="1" max="50" data-brick-id="{{ brick.id }}">
+                                <button type="button" class="quantity-btn plus">+</button>
+                            </div>
+                        </div>
+                        
+                        <div class="calculator-result p-3 bg-light rounded mb-3">
+                            <div class="d-flex justify-content-between mb-2">
+                                <span>Total Bricks:</span>
+                                <span class="fw-bold total-bricks">2,000</span>
+                            </div>
+                            <div class="d-flex justify-content-between mb-2">
+                                <span>Price per Trip:</span>
+                                <span class="fw-bold price-per-trip">Rs {{ brick.get_discounted_price|floatformat:2|add:"0"|floatformat:2 }}</span>
+                            </div>
+                            <div class="d-flex justify-content-between mb-2">
+                                <span>Total Price:</span>
+                                <span class="fw-bold fs-5 text-kathmandu-red total-price">Rs {{ brick.get_discounted_price|floatformat:2 }}</span>
+                            </div>
+                        </div>
+                        
+                        <!-- Action Buttons -->
+                        <div class="d-grid gap-2">
+                            <a href="{% url 'place_order' brick.id %}" class="btn btn-primary btn-lg">
+                                <i class="fas fa-shopping-cart me-2"></i> Order Now
+                            </a>
+                            <div class="d-flex gap-2">
+                                {% if in_wishlist %}
+                                    <a href="{% url 'remove_from_wishlist' brick.id %}" class="btn btn-outline-danger flex-fill">
+                                        <i class="fas fa-heart-broken me-2"></i> Remove Wishlist
+                                    </a>
+                                {% else %}
+                                    <a href="{% url 'add_to_wishlist' brick.id %}" class="btn btn-outline-primary flex-fill">
+                                        <i class="far fa-heart me-2"></i> Add to Wishlist
+                                    </a>
+                                {% endif %}
+                                <a href="https://wa.me/9779824589706?text=Hello%20BrickShop!%20I'm%20interested%20in%20{{ brick.name|urlencode }}%20(Rs%20{{ brick.get_discounted_price|floatformat:2 }}%20per%201000).%20Please%20send%20me%20more%20details." 
+                                   class="btn btn-success flex-fill" target="_blank">
+                                    <i class="fab fa-whatsapp me-2"></i> WhatsApp
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Reviews Section -->
+<section class="py-5 bg-light">
+    <div class="container">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2>Customer Reviews</h2>
+            <a href="{% url 'add_review' brick.id %}" class="btn btn-primary">
+                <i class="fas fa-star me-2"></i> Add Review
+            </a>
+        </div>
+        
+        <!-- Average Rating -->
+        <div class="rating-summary mb-5 p-4 bg-white rounded shadow-sm">
+            <div class="row align-items-center">
+                <div class="col-md-3 text-center">
+                    <div class="display-4 fw-bold text-kathmandu-red mb-2">{{ avg_rating|default:"0"|floatformat:1 }}</div>
+                    <div class="star-rating mb-2">
+                        {% for i in "12345" %}
+                            {% if forloop.counter <= avg_rating %}
+                                <i class="fas fa-star text-warning"></i>
+                            {% elif forloop.counter|add:"-0.5" <= avg_rating %}
+                                <i class="fas fa-star-half-alt text-warning"></i>
+                            {% else %}
+                                <i class="far fa-star text-warning"></i>
+                            {% endif %}
+                        {% endfor %}
+                    </div>
+                    <span class="text-muted">{{ reviews.count }} reviews</span>
+                </div>
+                <div class="col-md-9">
+                    <!-- Rating bars would go here -->
+                </div>
+            </div>
+        </div>
+        
+        <!-- Reviews List -->
+        <div class="reviews-list">
+            {% for review in reviews %}
+            <div class="review-card mb-4 p-4 bg-white rounded shadow-sm">
+                <div class="d-flex justify-content-between mb-3">
+                    <div>
+                        <h5 class="mb-1">{{ review.user.username }}</h5>
+                        <div class="star-rating">
+                            {% for i in "12345" %}
+                                {% if forloop.counter <= review.rating %}
+                                    <i class="fas fa-star text-warning"></i>
+                                {% else %}
+                                    <i class="far fa-star text-warning"></i>
+                                {% endif %}
+                            {% endfor %}
+                        </div>
+                    </div>
+                    <span class="text-muted">{{ review.created_at|date:"M d, Y" }}</span>
+                </div>
+                <p class="mb-0">{{ review.comment }}</p>
+            </div>
+            {% empty %}
+            <div class="text-center py-5">
+                <i class="fas fa-comments fa-3x text-muted mb-3"></i>
+                <h4>No reviews yet</h4>
+                <p class="text-muted">Be the first to review this product</p>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- Related Bricks -->
+<section class="py-5">
+    <div class="container">
+        <h2 class="mb-4">Related Bricks</h2>
+        <div class="row">
+            {% for rb in related_bricks %}
+            <div class="col-md-3 mb-4">
+                <div class="card product-card h-100">
+                    {% if rb.image %}
+                        <img src="{{ rb.image.url }}" class="card-img-top" alt="{{ rb.name }}" style="height: 200px; object-fit: cover;">
+                    {% else %}
+                        <img src="{% static 'images/default-brick.jpg' %}" class="card-img-top" alt="{{ rb.name }}" style="height: 200px; object-fit: cover;">
+                    {% endif %}
+                    <div class="card-body">
+                        <h5 class="card-title">{{ rb.name }}</h5>
+                        <p class="card-text text-muted small">{{ rb.description|truncatechars:60 }}</p>
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span class="fw-bold text-kathmandu-red">Rs {{ rb.get_discounted_price|floatformat:2 }}</span>
+                            <a href="{% url 'brick_detail' rb.id %}" class="btn btn-sm btn-outline-primary">View</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% empty %}
+            <div class="col-12">
+                <div class="alert alert-info">No related bricks found.</div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const brickId = {{ brick.id }};
+    const pricePer1000 = {{ brick.get_discounted_price }};
+    
+    // Initialize quantity controls
+    const tripsInput = document.querySelector('.trips-input');
+    const minusBtn = document.querySelector('.quantity-btn.minus');
+    const plusBtn = document.querySelector('.quantity-btn.plus');
+    
+    function updateCalculator() {
+        const trips = parseInt(tripsInput.value) || 1;
+        const bricksPerTrip = 2000;
+        const totalBricks = trips * bricksPerTrip;
+        const totalPrice = (pricePer1000 / 1000) * totalBricks;
+        
+        // Update display
+        document.querySelector('.total-bricks').textContent = totalBricks.toLocaleString();
+        document.querySelector('.total-price').textContent = 'Rs ' + totalPrice.toLocaleString('en-IN', {
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2
+        });
+        
+        const pricePerTrip = pricePer1000 * 2;
+        document.querySelector('.price-per-trip').textContent = 'Rs ' + pricePerTrip.toLocaleString('en-IN', {
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2
+        });
+    }
+    
+    minusBtn.addEventListener('click', () => {
+        if (tripsInput.value > 1) {
+            tripsInput.value = parseInt(tripsInput.value) - 1;
+            updateCalculator();
+        }
+    });
+    
+    plusBtn.addEventListener('click', () => {
+        tripsInput.value = parseInt(tripsInput.value) + 1;
+        updateCalculator();
+    });
+    
+    tripsInput.addEventListener('input', updateCalculator);
+    
+    // Initial calculation
+    updateCalculator();
+    
+    // Image click to zoom
+    const mainImage = document.querySelector('.brick-main-image');
+    if (mainImage) {
+        mainImage.addEventListener('click', function() {
+            const modal = document.createElement('div');
+            modal.className = 'image-modal';
+            modal.style.cssText = `
+                position: fixed;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 100%;
+                background: rgba(0,0,0,0.9);
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                z-index: 9999;
+                cursor: zoom-out;
+            `;
+            
+            const img = document.createElement('img');
+            img.src = this.src;
+            img.style.cssText = `
+                max-width: 90%;
+                max-height: 90%;
+                object-fit: contain;
+                cursor: default;
+            `;
+            
+            modal.appendChild(img);
+            document.body.appendChild(modal);
+            
+            modal.addEventListener('click', function() {
+                document.body.removeChild(modal);
+            });
+        });
+    }
+});
+</script>
+{% endblock %}

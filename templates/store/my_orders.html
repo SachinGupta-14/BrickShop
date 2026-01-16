@@ -1,0 +1,204 @@
+{% extends "store/base.html" %}
+{% load static %}
+
+{% block title %}My Orders - BrickShop{% endblock %}
+
+{% block content %}
+<div class="orders-page py-5">
+    <div class="container">
+        <!-- Page Header -->
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+                <h1 class="mb-1">My Orders</h1>
+                <p class="text-muted mb-0">Track and manage your brick orders</p>
+            </div>
+            <a href="{% url 'search_bricks' %}" class="btn btn-primary">
+                <i class="fas fa-plus me-2"></i> New Order
+            </a>
+        </div>
+        
+        <!-- Orders Stats -->
+        <div class="row mb-4">
+            <div class="col-md-3 mb-3">
+                <div class="stat-card-small">
+                    <div class="d-flex align-items-center">
+                        <div class="stat-icon">
+                            <i class="fas fa-clock text-warning"></i>
+                        </div>
+                        <div class="ms-3">
+                            <h5 class="mb-0">{{ orders_count|default:"0" }}</h5>
+                            <span class="text-muted small">Total Orders</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 mb-3">
+                <div class="stat-card-small">
+                    <div class="d-flex align-items-center">
+                        <div class="stat-icon">
+                            <i class="fas fa-check-circle text-success"></i>
+                        </div>
+                        <div class="ms-3">
+                            <h5 class="mb-0">{{ completed_orders|default:"0" }}</h5>
+                            <span class="text-muted small">Completed</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 mb-3">
+                <div class="stat-card-small">
+                    <div class="d-flex align-items-center">
+                        <div class="stat-icon">
+                            <i class="fas fa-truck text-info"></i>
+                        </div>
+                        <div class="ms-3">
+                            <h5 class="mb-0">{{ processing_orders|default:"0" }}</h5>
+                            <span class="text-muted small">Processing</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 mb-3">
+                <div class="stat-card-small">
+                    <div class="d-flex align-items-center">
+                        <div class="stat-icon">
+                            <i class="fas fa-times-circle text-danger"></i>
+                        </div>
+                        <div class="ms-3">
+                            <h5 class="mb-0">{{ cancelled_orders|default:"0" }}</h5>
+                            <span class="text-muted small">Cancelled</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        {% if orders %}
+            <!-- Orders Table -->
+            <div class="card shadow-sm border-0">
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-hover mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th class="ps-4">Order #</th>
+                                    <th>Brick</th>
+                                    <th>Date</th>
+                                    <th>Quantity</th>
+                                    <th>Total</th>
+                                    <th>Status</th>
+                                    <th class="text-end pe-4">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for order in orders %}
+                                <tr>
+                                    <td class="ps-4">
+                                        <div class="fw-bold">#{{ order.id }}</div>
+                                        <small class="text-muted">{{ order.created_at|date:"M d, Y" }}</small>
+                                    </td>
+                                    <td>
+                                        <div class="d-flex align-items-center">
+                                            <div class="me-3">
+                                                {% if order.brick.image %}
+                                                    <img src="{{ order.brick.image.url }}" class="rounded" width="40" height="40" alt="{{ order.brick.name }}">
+                                                {% else %}
+                                                    <div class="bg-light rounded d-flex align-items-center justify-content-center" style="width: 40px; height: 40px;">
+                                                        <i class="fas fa-cube text-muted"></i>
+                                                    </div>
+                                                {% endif %}
+                                            </div>
+                                            <div>
+                                                <div class="fw-bold">{{ order.brick.name }}</div>
+                                                <small class="text-muted">{{ order.brick.get_brick_type_display }}</small>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td>{{ order.created_at|date:"M d, Y" }}</td>
+                                    <td>
+                                        <div>{{ order.total_bricks|floatformat:0 }} pcs</div>
+                                        <small class="text-muted">{{ order.trips }} trips</small>
+                                    </td>
+                                    <td>
+                                        <div class="fw-bold text-kathmandu-red">Rs {{ order.final_price|floatformat:2 }}</div>
+                                        {% if order.discount_applied > 0 %}
+                                            <small class="text-success">Saved Rs {{ order.discount_applied|floatformat:2 }}</small>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {% if order.status == 'pending' %}
+                                            <span class="badge bg-warning text-dark">
+                                                <i class="fas fa-clock me-1"></i> Pending
+                                            </span>
+                                        {% elif order.status == 'confirmed' %}
+                                            <span class="badge bg-info">
+                                                <i class="fas fa-check-circle me-1"></i> Confirmed
+                                            </span>
+                                        {% elif order.status == 'processing' %}
+                                            <span class="badge bg-primary">
+                                                <i class="fas fa-cog me-1"></i> Processing
+                                            </span>
+                                        {% elif order.status == 'shipped' %}
+                                            <span class="badge bg-info">
+                                                <i class="fas fa-truck me-1"></i> Shipped
+                                            </span>
+                                        {% elif order.status == 'delivered' %}
+                                            <span class="badge bg-success">
+                                                <i class="fas fa-box me-1"></i> Delivered
+                                            </span>
+                                        {% elif order.status == 'cancelled' %}
+                                            <span class="badge bg-danger">
+                                                <i class="fas fa-times-circle me-1"></i> Cancelled
+                                            </span>
+                                        {% endif %}
+                                    </td>
+                                    <td class="text-end pe-4">
+                                        <div class="btn-group" role="group">
+                                            <a href="{% url 'order_success' order.id %}" class="btn btn-sm btn-outline-primary">
+                                                <i class="fas fa-eye"></i>
+                                            </a>
+                                            {% if order.status == 'pending' %}
+                                                <button type="button" class="btn btn-sm btn-outline-danger" data-bs-toggle="modal" data-bs-target="#cancelOrderModal{{ order.id }}">
+                                                    <i class="fas fa-times"></i>
+                                                </button>
+                                            {% endif %}
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- No orders found message -->
+            {% if orders|length == 0 %}
+            <div class="text-center py-5">
+                <div class="empty-state-icon mb-4">
+                    <i class="fas fa-shopping-bag fa-4x text-muted"></i>
+                </div>
+                <h4 class="mb-3">No Orders Yet</h4>
+                <p class="text-muted mb-4">You haven't placed any orders yet. Start building with our premium bricks!</p>
+                <a href="{% url 'search_bricks' %}" class="btn btn-primary btn-lg">
+                    <i class="fas fa-cube me-2"></i> Browse Bricks
+                </a>
+            </div>
+            {% endif %}
+            
+        {% else %}
+            <!-- Empty State -->
+            <div class="text-center py-5">
+                <div class="empty-state-icon mb-4">
+                    <i class="fas fa-shopping-bag fa-4x text-muted"></i>
+                </div>
+                <h4 class="mb-3">No Orders Yet</h4>
+                <p class="text-muted mb-4">You haven't placed any orders yet. Start building with our premium bricks!</p>
+                <a href="{% url 'search_bricks' %}" class="btn btn-primary btn-lg">
+                    <i class="fas fa-cube me-2"></i> Browse Bricks
+                </a>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

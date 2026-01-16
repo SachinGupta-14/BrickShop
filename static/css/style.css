@@ -1,0 +1,214 @@
+/* Main Colors */
+:root {
+    --primary-red: #dc3545;
+    --primary-dark: #212529;
+    --primary-light: #f8f9fa;
+}
+
+/* General Styles */
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background-color: #f5f5f5;
+}
+
+/* Top Bar */
+.top-bar {
+    background-color: var(--primary-dark);
+    color: white;
+    font-size: 0.9rem;
+}
+
+.top-bar a {
+    color: #ddd;
+    text-decoration: none;
+    transition: color 0.3s;
+}
+
+.top-bar a:hover {
+    color: white;
+}
+
+/* Navigation */
+.navbar {
+    background-color: white !important;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.navbar-brand {
+    font-size: 1.5rem;
+}
+
+/* Cards */
+.card {
+    transition: transform 0.3s, box-shadow 0.3s;
+    border: none;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+}
+
+/* Buttons */
+.btn {
+    border-radius: 8px;
+    padding: 10px 20px;
+    font-weight: 500;
+}
+
+.btn-primary {
+    background-color: var(--primary-red);
+    border-color: var(--primary-red);
+}
+
+.btn-primary:hover {
+    background-color: #c82333;
+    border-color: #bd2130;
+}
+
+/* Hero Section */
+.hero-section {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    border-radius: 15px;
+}
+
+/* Feature Icons */
+.feature-icon {
+    width: 80px;
+    height: 80px;
+    background: rgba(220, 53, 69, 0.1);
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 20px;
+}
+
+.feature-icon i {
+    color: var(--primary-red);
+}
+
+/* Footer */
+.footer {
+    background-color: var(--primary-dark);
+}
+
+.footer a {
+    color: #ddd;
+    text-decoration: none;
+    transition: color 0.3s;
+}
+
+.footer a:hover {
+    color: white;
+}
+
+.social-icons a {
+    display: inline-block;
+    width: 40px;
+    height: 40px;
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 50%;
+    text-align: center;
+    line-height: 40px;
+    transition: background 0.3s;
+}
+
+.social-icons a:hover {
+    background: var(--primary-red);
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .hero-section .row {
+        text-align: center;
+    }
+
+    .hero-section h1 {
+        font-size: 2.5rem;
+    }
+}
+
+/* style.css */
+.back-to-top-button {
+    /* Positioning - Changed to TOP CENTER */
+    position: fixed !important;
+    top: 20px !important;
+    /* Distance from the top */
+    left: 50% !important;
+    /* Move to horizontal middle */
+    transform: translateX(-50%) translateY(-20px) !important;
+    /* Center it & shift up for entry animation */
+    z-index: 9999 !important;
+
+    /* Shape & Color */
+    width: 50px !important;
+    height: 50px !important;
+    border-radius: 50% !important;
+    background-color: #212529 !important;
+    border: none !important;
+
+    /* Content Alignment */
+    display: flex !important;
+    align-items: center;
+    justify-content: center;
+
+    /* Hidden State */
+    cursor: pointer;
+    transition: all 0.3s ease !important;
+    overflow: hidden;
+    opacity: 0;
+    pointer-events: none;
+}
+
+/* When scrolled down, this class is added */
+.back-to-top-button.show {
+    opacity: 1 !important;
+    pointer-events: auto !important;
+    /* Maintain horizontal center while removing the vertical offset */
+    transform: translateX(-50%) translateY(0) !important;
+}
+
+/* Hover State: Expands horizontally from the center */
+.back-to-top-button:hover {
+    width: 160px !important;
+    /* Slightly wider to accommodate "Back to Top" */
+    border-radius: 50px !important;
+    background-color: #dc3545 !important;
+}
+
+/* Move Icon Up on Hover */
+.back-to-top-button:hover .svgIcon {
+    transform: translateY(-200%);
+}
+
+.svgIcon {
+    width: 14px !important;
+    transition: transform 0.3s ease !important;
+}
+
+.svgIcon path {
+    fill: white !important;
+}
+
+/* "Back to Top" Text Styling */
+.back-to-top-button::before {
+    position: absolute;
+    content: "Back to Top";
+    color: white;
+    font-size: 0px;
+    opacity: 0;
+    transition: all 0.3s ease;
+    font-weight: 600;
+    white-space: nowrap;
+    left: 50%;
+    transform: translateX(-50%);
+    /* Keeps text centered inside expanding button */
+}
+
+.back-to-top-button:hover::before {
+    font-size: 13px;
+    opacity: 1;
+}
